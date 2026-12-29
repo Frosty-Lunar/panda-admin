@@ -1,5 +1,0 @@
-export { default as RoleAssignTabs } from './components/RoleAssignTabs.vue'
-export { default as RolePage } from './components/RolePage.vue'
-export { useRoleDataRules } from './composables/useRoleDataRules'
-export { useRoleFieldRules } from './composables/useRoleFieldRules'
-export { useRolePage } from './composables/useRolePage'

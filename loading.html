@@ -1,0 +1,320 @@
+<script data-app-loading="inject-color">
+  (() => {
+    const fallback = '#777b82';
+    const namespace = '%VITE_APP_NAMESPACE%';
+    const colorPattern = /^(?:#[\da-f]{3,8}|(?:hsl|rgb)a?\([0-9.,% /+-]+\))$/i;
+
+    try {
+      let latest = null;
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (
+          !key?.startsWith(`${namespace}-`) ||
+          !key.endsWith('-preferences')
+        ) {
+          continue;
+        }
+
+        const item = JSON.parse(localStorage.getItem(key) ?? 'null');
+        const primary = item?.value?.theme?.colorPrimary;
+        const expiry = Number(item?.expiry) || 0;
+        if (
+          typeof primary === 'string' &&
+          colorPattern.test(primary) &&
+          (!item?.expiry || Date.now() <= expiry)
+        ) {
+          latest = primary;
+        }
+      }
+
+      document.documentElement.style.setProperty(
+        '--loading-primary',
+        latest || fallback,
+      );
+    } catch {
+      document.documentElement.style.setProperty('--loading-primary', fallback);
+    }
+  })();
+</script>
+
+<style data-app-loading="inject-css">
+  html {
+    line-height: 1.15;
+  }
+
+  :root {
+    --loading-primary: #777b82;
+  }
+
+  .loading {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: #20242b;
+    background:
+      radial-gradient(
+        circle at 50% 43%,
+        color-mix(in srgb, var(--loading-primary) 8%, transparent) 0,
+        transparent 28%
+      ),
+      #f7f8f6;
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s ease;
+  }
+
+  .dark .loading {
+    color: #f5f3ee;
+    background:
+      radial-gradient(
+        circle at 50% 43%,
+        color-mix(in srgb, var(--loading-primary) 13%, transparent) 0,
+        transparent 28%
+      ),
+      #111214;
+  }
+
+  .loading.hidden {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .loading__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: min(320px, calc(100vw - 48px));
+    padding: 24px;
+    text-align: center;
+  }
+
+  .loading__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+  }
+
+  .loading__ring {
+    position: absolute;
+    inset: 0;
+    width: 112px;
+    height: 112px;
+    overflow: visible;
+    transform: rotate(-90deg);
+  }
+
+  .loading__ring-track {
+    fill: none;
+    stroke: var(--loading-primary);
+    stroke-width: 2.5;
+    opacity: 0.16;
+  }
+
+  .loading__ring-progress {
+    fill: none;
+    stroke: var(--loading-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 68 32;
+    transform-origin: center;
+    animation: panda-ring-spin 1.3s linear infinite;
+  }
+
+  .loading__panda {
+    width: 82px;
+    height: 82px;
+    overflow: visible;
+    animation: panda-breathe 2.6s ease-in-out infinite;
+  }
+
+  .loading__eye-patch {
+    animation: panda-blink 5.2s ease-in-out infinite;
+  }
+
+  .loading__title {
+    margin-top: 22px;
+    font-family:
+      'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+    font-size: 26px;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+
+  .loading__tagline {
+    margin-top: 10px;
+    font-family:
+      'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.2em;
+    opacity: 0.5;
+  }
+
+  .loading__progress {
+    position: relative;
+    width: 44px;
+    height: 2px;
+    margin-top: 28px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--loading-primary) 16%, transparent);
+    border-radius: 999px;
+  }
+
+  .loading__progress::after {
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    content: '';
+    background: var(--loading-primary);
+    border-radius: inherit;
+    animation: panda-progress 1.35s ease-in-out infinite;
+  }
+
+  @keyframes panda-ring-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes panda-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.025);
+    }
+  }
+
+  @keyframes panda-blink {
+    0%,
+    88%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    91%,
+    94% {
+      transform: scaleY(0.12);
+    }
+  }
+
+  @keyframes panda-progress {
+    0% {
+      transform: translateX(-110%);
+    }
+
+    100% {
+      transform: translateX(275%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loading__panda,
+    .loading__eye-patch,
+    .loading__ring-progress,
+    .loading__progress::after {
+      animation: none;
+    }
+
+    .loading__ring-progress {
+      stroke-dasharray: 50 50;
+      transform: rotate(135deg);
+    }
+
+    .loading__progress::after {
+      width: 100%;
+      opacity: 0.45;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --loading-primary: CanvasText;
+    }
+
+    .loading {
+      color: CanvasText;
+      background: Canvas;
+    }
+
+    .loading__ring-progress {
+      forced-color-adjust: none;
+      stroke: Highlight;
+    }
+  }
+</style>
+
+<div
+  class="loading"
+  id="__app-loading__"
+  role="status"
+  aria-live="polite"
+  aria-label="Panda 管理后台正在加载"
+>
+  <div class="loading__content">
+    <div class="loading__mark" aria-hidden="true">
+      <svg class="loading__ring" viewBox="0 0 112 112">
+        <circle class="loading__ring-track" cx="56" cy="56" r="51" />
+        <circle class="loading__ring-progress" cx="56" cy="56" r="51" />
+      </svg>
+      <svg class="loading__panda" viewBox="0 0 96 96">
+        <ellipse cx="25" cy="29" rx="14" ry="13" fill="#20242B" />
+        <ellipse cx="71" cy="29" rx="14" ry="13" fill="#20242B" />
+        <ellipse
+          cx="48"
+          cy="52"
+          rx="35"
+          ry="31"
+          fill="#F7F5F0"
+          stroke="#20242B"
+          stroke-width="2.5"
+        />
+        <ellipse
+          class="loading__eye-patch"
+          cx="35"
+          cy="50"
+          rx="9"
+          ry="11"
+          fill="#20242B"
+          transform="rotate(26 35 50)"
+        />
+        <ellipse
+          class="loading__eye-patch"
+          cx="61"
+          cy="50"
+          rx="9"
+          ry="11"
+          fill="#20242B"
+          transform="rotate(-26 61 50)"
+        />
+        <circle cx="36" cy="53" r="2.8" fill="#F7F5F0" />
+        <circle cx="60" cy="53" r="2.8" fill="#F7F5F0" />
+        <path
+          d="M42 65c2.2-2.5 9.8-2.5 12 0-1.6 4-4 5.8-6 5.8s-4.4-1.8-6-5.8Z"
+          fill="#20242B"
+        />
+        <path
+          d="M48 71v3m0 0c-2.2 2.6-5.2 2.6-7.5.5m7.5-.5c2.2 2.6 5.2 2.6 7.5.5"
+          fill="none"
+          stroke="#20242B"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <div class="loading__title">Panda</div>
+    <div class="loading__tagline">ADMIN SYSTEM</div>
+    <div class="loading__progress" aria-hidden="true"></div>
+  </div>
+</div>

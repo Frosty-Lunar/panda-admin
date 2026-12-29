@@ -1,0 +1,12 @@
+{
+  "id": "edu-warm",
+  "label": "Education Warm",
+  "prompt": "教育培训后台，靛蓝温暖",
+  "archetype": "education",
+  "source": "ai",
+  "description": "AI/启发式生成：教育培训后台，靛蓝温暖",
+  "mode": "light",
+  "seed": {
+    "colorPrimary": "#5B8FF9"
+  }
+}

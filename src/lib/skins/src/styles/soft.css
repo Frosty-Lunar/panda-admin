@@ -1,0 +1,1240 @@
+/* stylelint-disable selector-class-pattern, selector-id-pattern -- soft targets Tailwind/utility and app shell ids */
+
+/**
+ * Soft / cartoon shell — Panda layout + shared surfaces.
+ * Applied when <html data-skin="soft"> (set in src/main.ts).
+ *
+ * Soft 亮色卡通皮：仅在 html 非 .dark 时生效，压过嵌套 .light / 局部 .dark
+ *（半深色侧栏等）。html.dark 使用框架暗色面 + 文末 teal 品牌点缀。
+ *
+ * 统一色板（禁止金顶栏 / 冷灰内容 / 双层奶油割裂）：
+ *   SHELL  #F5E8C0  — 侧栏 + 顶栏 + 主内容 + 列表卡片/表体（同色底，靠描边分层）
+ *   PAPER  #FBF0D4  — 仅控件填色 / 抽屉浮层（小面积，不铺整块主面板）
+ *   MUTED  #EED9A8  — 表头 / muted / 次级面
+ *   INK    #51463B  — 正文
+ *   TEAL   #225555  — 主色 / 描边
+ */
+html[data-skin='soft']:not(.dark),
+html[data-skin='soft']:not(.dark).light,
+html[data-skin='soft']:not(.dark) .light,
+html[data-skin='soft']:not(.dark) .dark,
+html[data-skin='soft']:not(.dark) .light[data-theme='custom'],
+html[data-skin='soft']:not(.dark) .light[data-theme='default'],
+html[data-skin='soft']:not(.dark) header.light,
+html[data-skin='soft']:not(.dark) aside.light {
+  /* SHELL #F5E8C0 — 三区同一底 */
+  --background: 45 73% 86%;
+  --background-deep: 45 73% 86%;
+
+  /* #51463B */
+  --foreground: 30 16% 27%;
+
+  /* 卡片面 = SHELL，与页底一体（旧 PAPER 叠层会「格格不入」） */
+  --card: 45 73% 86%;
+  --card-foreground: 30 16% 27%;
+  --popover: 44 75% 92%;
+  --popover-foreground: 30 16% 27%;
+
+  /* MUTED #EED9A8 */
+  --muted: 42 68% 80%;
+  --muted-foreground: 30 10% 40%;
+  --secondary: 42 55% 84%;
+  --secondary-foreground: 30 16% 27%;
+
+  /* 主色：#225555 深青 */
+  --primary: 180 43% 23%;
+  --primary-foreground: 48 55% 96%;
+  --destructive: 0 53% 69%;
+  --destructive-foreground: 0 0% 98%;
+  --success: 95 35% 45%;
+  --success-foreground: 0 0% 98%;
+  --warning: 42 84% 61%;
+  --warning-foreground: 30 16% 20%;
+
+  /* accent 也走暖奶油，禁止冷灰 hover 面 */
+  --accent: 42 55% 84%;
+  --accent-dark: 42 48% 78%;
+  --accent-darker: 42 42% 72%;
+  --accent-lighter: 44 70% 92%;
+  --accent-hover: 42 50% 82%;
+  --accent-foreground: 180 43% 23%;
+  --heavy: 42 40% 78%;
+  --heavy-foreground: 30 16% 27%;
+  --border: 180 28% 45%;
+  --input: 180 30% 45%;
+  --input-background: 44 80% 91%;
+  --input-placeholder: 30 8% 50%;
+  --ring: 180 43% 23%;
+
+  /* 侧栏 / 顶栏 / 菜单：与主内容同一 SHELL */
+  --sidebar: 45 73% 86%; /* #F5E8C0 */
+  --sidebar-deep: 43 60% 80%;
+  --menu: var(--sidebar);
+  --header: 45 73% 86%; /* 与侧栏同色，不再金黄 */
+  --overlay: 30 10% 20% / 35%;
+  --overlay-content: 44 70% 92% / 70%;
+  --radius: 1.125rem;
+
+  color-scheme: light;
+}
+
+/* 整页底 = SHELL */
+html[data-skin='soft']:not(.dark) body {
+  color: #51463b;
+  background: #f5e8c0 !important;
+}
+
+html[data-skin='soft']:not(.dark) #app {
+  min-height: 100%;
+  background: #f5e8c0 !important;
+}
+
+/* —— 壳层三区硬铺色：同一 #F5E8C0（hex + !important） —— */
+
+/* 1) 侧栏 */
+html[data-skin='soft']:not(.dark) .panda-layout-sidebar,
+html[data-skin='soft']:not(.dark) aside,
+html[data-skin='soft']:not(.dark) aside.light,
+html[data-skin='soft']:not(.dark) aside.dark,
+html[data-skin='soft']:not(.dark) aside .bg-sidebar,
+html[data-skin='soft']:not(.dark) .bg-sidebar,
+html[data-skin='soft']:not(.dark) .bg-sidebar.light,
+html[data-skin='soft']:not(.dark) .bg-sidebar.dark {
+  color: #51463b !important;
+  background-color: #f5e8c0 !important;
+  border-inline-end-color: rgb(34 85 85 / 28%) !important;
+}
+
+html[data-skin='soft']:not(.dark) .bg-sidebar-deep {
+  background-color: #ebdbb0 !important;
+}
+
+/* 2) 顶栏：与侧栏同色 */
+html[data-skin='soft']:not(.dark) .panda-layout-header,
+html[data-skin='soft']:not(.dark) header,
+html[data-skin='soft']:not(.dark) header.light,
+html[data-skin='soft']:not(.dark) header.dark,
+html[data-skin='soft']:not(.dark) header.bg-header,
+html[data-skin='soft']:not(.dark) .bg-header,
+html[data-skin='soft']:not(.dark) .bg-header.light,
+html[data-skin='soft']:not(.dark) .bg-header.dark,
+html[data-skin='soft']:not(.dark) header.light.bg-header {
+  color: #51463b !important;
+  background-color: #f5e8c0 !important;
+  border-block-end-color: rgb(34 85 85 / 28%) !important;
+}
+
+/* 3) 标签栏 + 主内容槽：仍是 SHELL */
+html[data-skin='soft']:not(.dark) .bg-background,
+html[data-skin='soft']:not(.dark) .bg-background-deep,
+html[data-skin='soft']:not(.dark) main,
+html[data-skin='soft']:not(.dark) main.bg-background-deep,
+html[data-skin='soft']:not(.dark) main.relative.bg-background-deep,
+html[data-skin='soft']:not(.dark) #__panda_main_content,
+html[data-skin='soft']:not(.dark) [class*='layout-tabbar'],
+html[data-skin='soft']:not(.dark) .border-b.bg-background,
+html[data-skin='soft']:not(.dark) footer.bg-background-deep,
+html[data-skin='soft']:not(.dark) .bg-background-deep.bottom-0 {
+  color: #51463b;
+  background-color: #f5e8c0 !important;
+}
+
+/* 主内容内默认容器不另起冷色底 */
+html[data-skin='soft']:not(.dark) main > div,
+html[data-skin='soft']:not(.dark) main .relative.flex.h-full,
+html[data-skin='soft']:not(.dark) main .flex-1.p-4,
+html[data-skin='soft']:not(.dark) main .p-4 {
+  background-color: transparent !important;
+}
+
+/* 卡片 / 表格外框：与页底同 SHELL，只靠青绿描边分层 */
+html[data-skin='soft']:not(.dark) .bg-card {
+  color: #51463b !important;
+  background-color: #f5e8c0 !important;
+  border-color: rgb(34 85 85 / 28%) !important;
+}
+
+html[data-skin='soft']:not(.dark) .bg-muted {
+  background-color: #eed9a8 !important;
+}
+
+/* 侧栏菜单：圆角 + 青绿选中 */
+html[data-skin='soft']:not(.dark) .bg-sidebar,
+html[data-skin='soft']:not(.dark) .panda-menu {
+  --menu-item-radius: 12px;
+  --menu-item-active-color: #255;
+  --menu-item-active-background-color: rgb(34 85 85 / 12%);
+  --menu-item-hover-background-color: rgb(34 85 85 / 8%);
+  --menu-submenu-hover-color: #255;
+  --menu-submenu-active-color: #255;
+}
+
+/* 标签页条：跟主内容一体（SHELL） */
+html[data-skin='soft']:not(.dark) [class*='tabs-'],
+html[data-skin='soft']:not(.dark) [class*='panda-tabs'],
+html[data-skin='soft']:not(.dark) [class*='tabs-chrome'] {
+  --background: 45 73% 86%;
+  --primary: 180 43% 23%;
+
+  background-color: #f5e8c0 !important;
+}
+
+/*
+ * 多标签条（soft）
+ *
+ * 多标签横向溢出时：
+ * - 不要用 viewport > * { height:100% }（会把 reka 横向滚动条拉成整条高的青绿胶囊）
+ * - 隐藏滚动条，滚动交给 « » 与滚轮
+ */
+html[data-skin='soft']:not(.dark) section.flex.w-full.border-b {
+  border-bottom-color: rgb(34 85 85 / 28%);
+  border-bottom-width: 2px;
+}
+
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-reka-scroll-area-viewport],
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-viewport'] {
+  overflow: auto hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-reka-scroll-area-viewport]::-webkit-scrollbar,
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-viewport']::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+/* 干掉 reka 自定义条（多标签时那根青绿大胶囊） */
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-scrollbar'],
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-thumb'],
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-corner'] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* 只拉高标签列表，不动阴影层 / 滚动条 */
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-reka-scroll-area-viewport]
+  > .panda-tabs-content,
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-reka-scroll-area-viewport]
+  > .tabs-chrome,
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-viewport']
+  > .panda-tabs-content,
+html[data-skin='soft']:not(.dark)
+  section.flex.w-full.border-b
+  [data-slot='scroll-area-viewport']
+  > .tabs-chrome {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: stretch !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  background-color: transparent !important;
+}
+
+html[data-skin='soft']:not(.dark) .panda-tabs-content,
+html[data-skin='soft']:not(.dark) .tabs-chrome {
+  align-items: stretch !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  background-color: transparent !important;
+}
+
+html[data-skin='soft']:not(.dark) [data-tab-item='true'] {
+  box-sizing: border-box !important;
+  align-self: stretch !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+html[data-skin='soft']:not(.dark) [data-tab-item='true'] > * {
+  height: 100% !important;
+  min-height: 100% !important;
+}
+
+html[data-skin='soft']:not(.dark) [data-tab-item='true'].is-active {
+  background-color: rgb(34 85 85 / 12%) !important;
+}
+
+html[data-skin='soft']:not(.dark) [data-tab-item='true'][class*='border-l'] {
+  border-left-color: rgb(34 85 85 / 22%);
+  border-left-width: 1px;
+}
+
+html[data-skin='soft']:not(.dark) [data-tab-item='true'][class*='border-r'] {
+  border-right-color: rgb(34 85 85 / 22%);
+  border-right-width: 1px;
+}
+
+/* 圆角 / 边框统一 */
+html[data-skin='soft']:not(.dark) .border {
+  border-color: rgb(34 85 85 / 30%);
+  border-width: 2px;
+}
+
+html[data-skin='soft']:not(.dark) .rounded-md {
+  border-radius: calc(var(--radius) - 2px);
+}
+
+html[data-skin='soft']:not(.dark) .rounded-lg {
+  border-radius: var(--radius);
+}
+
+/* 页面内容常见容器 */
+html[data-skin='soft']:not(.dark) .ant-app,
+html[data-skin='soft']:not(.dark) .ant-layout,
+html[data-skin='soft']:not(.dark) .ant-layout-content {
+  color: #51463b;
+  background: transparent !important;
+}
+
+/* Ant Design modal / popover: thick border, no heavy shadow */
+html[data-skin='soft']:not(.dark) .ant-modal-content,
+html[data-skin='soft']:not(.dark) .ant-popover-inner,
+html[data-skin='soft']:not(.dark) .ant-notification-notice,
+html[data-skin='soft']:not(.dark) .ant-message-notice-content {
+  background: #fbf0d4 !important;
+  border: 2px solid #255;
+  box-shadow: none !important;
+}
+
+/* 抽屉：与卡片同一 PAPER，移动端 100vw 由 class w-[min(...)] 控制 */
+html[data-skin='soft']:not(.dark) .ant-drawer-content,
+html[data-skin='soft']:not(.dark) .ant-drawer-header,
+html[data-skin='soft']:not(.dark) .ant-drawer-body,
+html[data-skin='soft']:not(.dark) .ant-drawer-footer {
+  color: #51463b;
+  background: #fbf0d4 !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-drawer-content {
+  border-inline-start: 2px solid rgb(34 85 85 / 35%);
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-drawer-header {
+  border-block-end: 1px solid rgb(34 85 85 / 20%) !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-drawer-footer {
+  border-block-start: 1px solid rgb(34 85 85 / 20%) !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-drawer-title,
+html[data-skin='soft']:not(.dark) .ant-drawer-close {
+  color: #51463b !important;
+}
+
+/* Ant Card / 页面块：SHELL 同页底，禁止默认白 / 浅 PAPER 叠层 */
+html[data-skin='soft']:not(.dark) .ant-card,
+html[data-skin='soft']:not(.dark) .ant-card-body,
+html[data-skin='soft']:not(.dark) .ant-pro-card,
+html[data-skin='soft']:not(.dark) .ant-table-wrapper,
+html[data-skin='soft']:not(.dark) .ant-table,
+html[data-skin='soft']:not(.dark) .ant-table-container,
+html[data-skin='soft']:not(.dark) .ant-table-content,
+html[data-skin='soft']:not(.dark) .ant-table-body,
+html[data-skin='soft']:not(.dark) .ant-table-tbody > tr > td {
+  color: #51463b;
+  background: #f5e8c0 !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-table-thead > tr > th,
+html[data-skin='soft']:not(.dark) .ant-table-thead > tr > td {
+  color: #51463b !important;
+  background: #eed9a8 !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-btn {
+  font-weight: 500;
+  border-radius: 18px;
+}
+
+html[data-skin='soft']:not(.dark) .ant-btn-default {
+  color: #51463b !important;
+  background: #fbf0d4 !important;
+  border-color: #255 !important;
+  border-width: 2px;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-btn-default:hover {
+  color: #255 !important;
+  background: #fff6dd !important;
+  border-color: #255 !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-btn-primary,
+html[data-skin='soft']:not(.dark) .ant-btn-primary:not(:disabled):hover,
+html[data-skin='soft']:not(.dark) .ant-btn-primary:not(:disabled):active {
+  color: #fbf0d4 !important;
+  background: #255 !important;
+  border-color: #255 !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-btn-primary:not(:disabled):hover {
+  background: #2a6a6a !important;
+  border-color: #2a6a6a !important;
+}
+
+/* 圆形工具钮（含 ant circle + 工具栏） */
+html[data-skin='soft']:not(.dark) .ant-btn-circle.ant-btn-primary,
+html[data-skin='soft']:not(.dark) .ant-btn-icon-only.ant-btn-primary {
+  color: #fbf0d4 !important;
+  background: #255 !important;
+  border-color: #255 !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-btn-dashed,
+html[data-skin='soft']:not(.dark) .ant-btn-text,
+html[data-skin='soft']:not(.dark) .ant-btn-link {
+  color: #255;
+}
+
+/*
+ * form-field 控件壳默认 overflow-hidden + p-px。
+ * soft 已去掉外发光，不再需要为光晕预留溢出；仍放宽以免裁切 focus 描边。
+ */
+html[data-skin='soft']:not(.dark) .flex-auto.overflow-hidden.p-px {
+  padding: 1px;
+  overflow: visible;
+}
+
+/* —— 表单外壳：Input / Affix / Number / Select / Picker —— */
+html[data-skin='soft']:not(.dark) .ant-input,
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper,
+html[data-skin='soft']:not(.dark) .ant-input-number,
+html[data-skin='soft']:not(.dark) .ant-input-number-affix-wrapper,
+html[data-skin='soft']:not(.dark) .ant-select .ant-select-selector,
+html[data-skin='soft']:not(.dark) .ant-select.ant-select-outlined,
+html[data-skin='soft']:not(.dark) .ant-select.ant-select-filled,
+html[data-skin='soft']:not(.dark) .ant-picker {
+  color: #51463b !important;
+  outline: none !important;
+  background-color: #fbf0d4 !important;
+  border-color: #255 !important;
+  border-style: solid !important;
+  border-width: 2px !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* 内层 input 去掉第二层边框（密码框 / InputNumber） */
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper .ant-input,
+html[data-skin='soft']:not(.dark) .ant-input-number-input {
+  height: auto !important;
+  min-height: 0 !important;
+  padding-block: 0 !important;
+  color: #51463b !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-input::placeholder,
+html[data-skin='soft']:not(.dark) .ant-input-number-input::placeholder,
+html[data-skin='soft']:not(.dark) .ant-select-selection-placeholder,
+html[data-skin='soft']:not(.dark) .ant-picker-input > input::placeholder {
+  color: #8a7e70 !important;
+  opacity: 1;
+}
+
+/* hover */
+html[data-skin='soft']:not(.dark) .ant-input:hover,
+html[data-skin='soft']:not(.dark)
+  .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+html[data-skin='soft']:not(.dark) .ant-input-number:hover,
+html[data-skin='soft']:not(.dark)
+  .ant-select:not(.ant-select-disabled):hover
+  .ant-select-selector,
+html[data-skin='soft']:not(.dark)
+  .ant-select.ant-select-outlined:not(.ant-select-disabled):hover,
+html[data-skin='soft']:not(.dark) .ant-picker:hover {
+  background-color: #fff6dd !important;
+  border-color: #255 !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper:hover .ant-input {
+  background: transparent !important;
+}
+
+/*
+ * focus — 不要外发光。
+ * 外 box-shadow 环在 FormItem overflow / 厚描边场景下，四角常被裁成方角光晕。
+ * 卡通皮反馈：仅加深描边色 + 禁止 shadow/outline。
+ */
+html[data-skin='soft']:not(.dark) .ant-input:focus,
+html[data-skin='soft']:not(.dark) .ant-input-focused,
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper-focused,
+html[data-skin='soft']:not(.dark) .ant-input-number-focused,
+html[data-skin='soft']:not(.dark) .ant-select-focused .ant-select-selector,
+html[data-skin='soft']:not(.dark) .ant-select-open .ant-select-selector,
+html[data-skin='soft']:not(.dark) .ant-select-focused.ant-select-outlined,
+html[data-skin='soft']:not(.dark) .ant-select-open.ant-select-outlined,
+html[data-skin='soft']:not(.dark) .ant-picker-focused {
+  outline: none !important;
+  background-color: #fbf0d4 !important;
+  border-color: #1a4444 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper-focused .ant-input {
+  outline: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 校验错误：软粉红（盖过 form-valid-error / border-destructive 默认鲜红） */
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-input,
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-input-affix-wrapper,
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-input-number,
+html[data-skin='soft']:not(.dark)
+  .form-valid-error
+  .ant-select
+  .ant-select-selector,
+html[data-skin='soft']:not(.dark)
+  .form-valid-error
+  .ant-select.ant-select-outlined,
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-picker,
+html[data-skin='soft']:not(.dark) .ant-input-status-error,
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper-status-error,
+html[data-skin='soft']:not(.dark) .ant-input-number-status-error,
+html[data-skin='soft']:not(.dark) .ant-select-status-error .ant-select-selector,
+html[data-skin='soft']:not(.dark) .ant-select-status-error.ant-select-outlined,
+html[data-skin='soft']:not(.dark) .ant-picker-status-error,
+html[data-skin='soft']:not(.dark) .border-destructive {
+  border-color: #da8787 !important;
+}
+
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-input:focus,
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-input-focused,
+html[data-skin='soft']:not(.dark)
+  .form-valid-error
+  .ant-input-affix-wrapper-focused,
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-input-number-focused,
+html[data-skin='soft']:not(.dark)
+  .form-valid-error
+  .ant-select-focused
+  .ant-select-selector,
+html[data-skin='soft']:not(.dark) .form-valid-error .ant-picker-focused,
+html[data-skin='soft']:not(.dark) .ant-input-status-error:focus,
+html[data-skin='soft']:not(.dark)
+  .ant-input-affix-wrapper-status-error-focused {
+  outline: none !important;
+  border-color: #da8787 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* disabled */
+html[data-skin='soft']:not(.dark) .ant-input-disabled,
+html[data-skin='soft']:not(.dark) .ant-input[disabled],
+html[data-skin='soft']:not(.dark) .ant-input-affix-wrapper-disabled,
+html[data-skin='soft']:not(.dark) .ant-input-number-disabled {
+  color: #8a7e70 !important;
+  background-color: #eed9a8 !important;
+  border-color: #8bb !important;
+  opacity: 1;
+}
+
+html[data-skin='soft']:not(.dark) .ant-select-arrow,
+html[data-skin='soft']:not(.dark) .ant-select-clear {
+  color: #51463b;
+}
+
+/* 下拉面板（可能 teleport 到 body） */
+html[data-skin='soft']:not(.dark) .ant-select-dropdown,
+html[data-skin='soft']:not(.dark) .ant-cascader-dropdown,
+html[data-skin='soft']:not(.dark)
+  .ant-picker-dropdown
+  .ant-picker-panel-container {
+  background: #fbf0d4 !important;
+  border: 2px solid #255 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .ant-select-item,
+html[data-skin='soft']:not(.dark) .ant-cascader-menu-item {
+  color: #51463b;
+  border-radius: 12px;
+}
+
+html[data-skin='soft']:not(.dark)
+  .ant-select-item-option-active:not(.ant-select-item-option-disabled),
+html[data-skin='soft']:not(.dark)
+  .ant-cascader-menu-item-active:not(.ant-cascader-menu-item-disabled) {
+  background: rgb(34 85 85 / 8%) !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  font-weight: 600;
+  color: #255 !important;
+  background: #cbc4af !important;
+}
+
+/* VXE table — SHELL 同页底 + 青绿网格（表头 MUTED；禁止浅 PAPER 块） */
+html[data-skin='soft']:not(.dark),
+html[data-skin='soft']:not(.dark) .vxe-grid,
+html[data-skin='soft']:not(.dark) .vxe-table {
+  --vxe-ui-font-color: #51463b;
+  --vxe-ui-font-primary-color: #255;
+  --vxe-ui-font-primary-tinge-color: #255;
+  --vxe-ui-font-primary-lighten-color: rgb(34 85 85 / 60%);
+  --vxe-ui-font-primary-darken-color: #1a4444;
+  --vxe-ui-layout-background-color: #f5e8c0;
+  --vxe-ui-table-header-background-color: #eed9a8;
+  --vxe-ui-table-border-color: #8bb;
+  --vxe-ui-table-row-hover-background-color: rgb(34 85 85 / 8%);
+  --vxe-ui-table-row-striped-background-color: rgb(34 85 85 / 4%);
+  --vxe-ui-table-row-current-background-color: rgb(34 85 85 / 10%);
+  --vxe-ui-input-border-color: #255;
+  --vxe-ui-base-popup-border-color: #255;
+  --vxe-ui-table-body-background-color: #f5e8c0;
+  --vxe-ui-table-footer-background-color: #f5e8c0;
+
+  /* 分页 size 下拉 hover 默认冷灰，压成青绿半透明 */
+  --vxe-ui-base-hover-background-color: rgb(34 85 85 / 10%);
+  --vxe-ui-base-active-background-color: #cbc4af;
+}
+
+/* 表格全链路硬铺 SHELL（含空表体 / 滚动区） */
+html[data-skin='soft']:not(.dark) .vxe-grid,
+html[data-skin='soft']:not(.dark) .vxe-table,
+html[data-skin='soft']:not(.dark) .vxe-table--render-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-table--render-default,
+html[data-skin='soft']:not(.dark) .vxe-table--main-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-table--body-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-table--header-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-table--footer-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-table--empty-block,
+html[data-skin='soft']:not(.dark) .vxe-table--empty-placeholder,
+html[data-skin='soft']:not(.dark) .vxe-table--empty-content,
+html[data-skin='soft']:not(.dark) .vxe-body--x-space,
+html[data-skin='soft']:not(.dark) .vxe-body--y-space,
+html[data-skin='soft']:not(.dark) .vxe-grid--layout-body-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-grid--layout-body-content-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-grid--table-container,
+html[data-skin='soft']:not(.dark) .vxe-grid--table-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-grid--form-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-grid--bottom-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-grid--pager-wrapper {
+  color: #51463b;
+  background-color: #f5e8c0 !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-toolbar,
+html[data-skin='soft']:not(.dark) .vxe-grid--toolbar-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-grid--layout-header-wrapper {
+  color: #51463b;
+  background: transparent !important;
+}
+
+/* vxe 主按钮 / status=primary 圆钮：深青，禁止默认蓝 */
+html[data-skin='soft']:not(.dark) .vxe-button.type--button.theme--primary,
+html[data-skin='soft']:not(.dark) .vxe-button.type--button.status--primary,
+html[data-skin='soft']:not(.dark) .vxe-button.status--primary,
+html[data-skin='soft']:not(.dark) .vxe-button.theme--primary,
+html[data-skin='soft']:not(.dark) .vxe-button.is--circle.status--primary,
+html[data-skin='soft']:not(.dark) .vxe-button.is--circle.theme--primary,
+html[data-skin='soft']:not(.dark) .vxe-button[status='primary'],
+html[data-skin='soft']:not(.dark) .vxe-tools--operate .vxe-button.is--active {
+  color: #fbf0d4 !important;
+  background-color: #255 !important;
+  border-color: #255 !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  .vxe-button.type--button.theme--primary:not(.is--disabled):hover,
+html[data-skin='soft']:not(.dark)
+  .vxe-button.status--primary:not(.is--disabled):hover,
+html[data-skin='soft']:not(.dark)
+  .vxe-button.is--circle.status--primary:not(.is--disabled):hover {
+  background-color: #2a6a6a !important;
+  border-color: #2a6a6a !important;
+}
+
+/* 默认/次要工具钮：奶油底 + 青绿边 */
+html[data-skin='soft']:not(.dark)
+  .vxe-button.type--button:not(.theme--primary):not(.status--primary):not(
+    .is--disabled
+  ),
+html[data-skin='soft']:not(.dark)
+  .vxe-button.is--circle:not(.status--primary):not(.theme--primary):not(
+    .is--disabled
+  ) {
+  color: #51463b !important;
+  background-color: #fbf0d4 !important;
+  border: 2px solid #8bb !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  .vxe-button.is--circle:not(.status--primary):not(.theme--primary):not(
+    .is--disabled
+  ):hover {
+  color: #255 !important;
+  background-color: #fff6dd !important;
+  border-color: #255 !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-header--column,
+html[data-skin='soft']:not(.dark) .vxe-header--column .vxe-cell,
+html[data-skin='soft']:not(.dark) .vxe-table--header-wrapper,
+html[data-skin='soft']:not(.dark) .vxe-table--header {
+  font-weight: 600;
+  color: #51463b !important;
+  background-color: #eed9a8 !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-body--row,
+html[data-skin='soft']:not(.dark) .vxe-body--column,
+html[data-skin='soft']:not(.dark) .vxe-body--column .vxe-cell {
+  background-color: #f5e8c0 !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-body--row.row--hover,
+html[data-skin='soft']:not(.dark) .vxe-body--row:hover,
+html[data-skin='soft']:not(.dark) .vxe-body--row.row--hover .vxe-body--column,
+html[data-skin='soft']:not(.dark) .vxe-body--row:hover .vxe-body--column {
+  background-color: rgb(34 85 85 / 8%) !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-table--border-line,
+html[data-skin='soft']:not(.dark) .vxe-body--column,
+html[data-skin='soft']:not(.dark) .vxe-header--column {
+  border-color: #8bb !important;
+}
+
+/* Tag / 徽章：青绿描边奶油底 */
+html[data-skin='soft']:not(.dark) .ant-tag {
+  color: #255 !important;
+  background: #eed9a8 !important;
+  border: 1.5px solid #8bb !important;
+  border-radius: 12px;
+}
+
+html[data-skin='soft']:not(.dark) .ant-tag-blue,
+html[data-skin='soft']:not(.dark) .ant-tag-processing {
+  color: #255 !important;
+  background: #d9eeee !important;
+  border-color: #255 !important;
+}
+
+/* 分页 */
+html[data-skin='soft']:not(.dark) .ant-pagination .ant-pagination-item-active {
+  background: rgb(34 85 85 / 12%) !important;
+  border-color: #255 !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  .ant-pagination
+  .ant-pagination-item-active
+  a {
+  color: #255 !important;
+}
+
+/*
+ * VXE 分页「N条/页」下拉（.vxe-select--panel 常 transfer 到 body）
+ * hover 用 --vxe-ui-base-hover-background-color；选中补青绿底，禁止冷灰/默认蓝
+ */
+html[data-skin='soft']:not(.dark) .vxe-select--panel-wrapper,
+html[data-skin='soft']:not(.dark)
+  .vxe-select--panel
+  .vxe-select--panel-wrapper {
+  color: #51463b !important;
+  background-color: #fbf0d4 !important;
+  border: 2px solid #255 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-select-option {
+  margin: 2px 6px !important;
+  color: #51463b !important;
+  border-radius: 12px !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  .vxe-select-option:not(.is--disabled).is--hover,
+html[data-skin='soft']:not(.dark) .vxe-select-option:not(.is--disabled):hover {
+  color: #255 !important;
+  background-color: rgb(34 85 85 / 10%) !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-select-option.is--selected {
+  font-weight: 600 !important;
+  color: #255 !important;
+  background-color: #cbc4af !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-select-option.is--selected.is--hover {
+  color: #1a4444 !important;
+  background-color: rgb(34 85 85 / 16%) !important;
+}
+
+/* 分页 size 触发器 + 页码钮 */
+html[data-skin='soft']:not(.dark) .vxe-pager,
+html[data-skin='soft']:not(.dark) .vxe-pager--wrapper {
+  color: #51463b !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-pager--sizes .vxe-input,
+html[data-skin='soft']:not(.dark)
+  .vxe-pager--sizes
+  .vxe-input
+  .vxe-input--inner,
+html[data-skin='soft']:not(.dark) .vxe-pager .vxe-input,
+html[data-skin='soft']:not(.dark) .vxe-pager .vxe-input .vxe-input--inner {
+  color: #51463b !important;
+  background-color: #f5e8c0 !important;
+  border-color: #255 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark) .vxe-pager--num-btn.is--active,
+html[data-skin='soft']:not(.dark) .vxe-pager--num-btn:not(.is--disabled):hover {
+  color: #255 !important;
+  background-color: rgb(34 85 85 / 12%) !important;
+  border-color: #255 !important;
+}
+
+/* Auth / login card — frosted cream */
+html[data-skin='soft']:not(.dark) .ant-app {
+  color: #51463b;
+}
+
+/* —— Dashboard (analytics + workspace)：同底分层，去玻璃霓虹 —— */
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'],
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] {
+  --dashboard-shell: #f5e8c0;
+  --dashboard-muted: #eed9a8;
+}
+
+/* Overview KPI：压阴影 / 抬升 / 白球光晕（inline 渐变仍随 soft metrics 变青绿） */
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .shadow-xl,
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  .hover\:shadow-xl:hover,
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .shadow-sm,
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .shadow-lg,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .shadow-sm,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .shadow-md {
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  .hover\:-translate-y-1:hover {
+  transform: none !important;
+}
+
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .bg-white\/30,
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .bg-white\/10 {
+  opacity: 0 !important;
+}
+
+/*
+ * Analytics / workspace 卡片同底 SHELL：
+ * - Card 有 .bg-card / [data-slot=card]
+ * - 旧 card-box 经 @apply 后 DOM 上没有 .bg-card，必须单独命中
+ * - TabsList 默认 bg-muted、active 用 bg-background，会叠出第二层奶油色
+ */
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .bg-card,
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .bg-card\/80,
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  [data-slot='card'],
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .card-box,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .bg-card,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .bg-card\/95,
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='workspace']
+  [data-slot='card'],
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .card-box {
+  background-color: #f5e8c0 !important;
+  border-color: rgb(34 85 85 / 32%) !important;
+  border-width: 2px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 分析页 Tabs：与卡片同底，去掉 MUTED 托盘 / PAPER 激活块 */
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  [data-slot='tabs-list'] {
+  background-color: transparent !important;
+  border: 1px solid rgb(34 85 85 / 22%);
+  box-shadow: none !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  [data-slot='tabs-trigger'][data-state='active'] {
+  background-color: #f5e8c0 !important;
+  border-color: rgb(34 85 85 / 36%) !important;
+  box-shadow: none !important;
+}
+
+/* G2 canvas 默认 classic 白底 — 透出 SHELL */
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] canvas {
+  background-color: transparent !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  .bg-background\/70,
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='analytics']
+  .bg-background\/50,
+html[data-skin='soft']:not(.dark) [data-dashboard='analytics'] .bg-muted\/25,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .bg-muted\/40,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .bg-muted\/30,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .bg-muted\/25,
+html[data-skin='soft']:not(.dark) [data-dashboard='workspace'] .bg-muted\/20 {
+  /* 分析/工作台内嵌面：跟 SHELL 同底，禁止再叠 MUTED/PAPER 块 */
+  background-color: #f5e8c0 !important;
+  backdrop-filter: none !important;
+}
+
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='workspace']
+  .bg-background\/75,
+html[data-skin='soft']:not(.dark)
+  [data-dashboard='workspace']
+  .bg-background\/65 {
+  background-color: #f5e8c0 !important;
+  backdrop-filter: none !important;
+}
+
+/* —— Soft dark mode: brand accents only (surfaces from framework .dark) —— */
+html[data-skin='soft'].dark {
+  /* keep teal brand readable on dark chrome */
+  --primary: 168 32% 52%;
+  --primary-foreground: 0 0% 98%;
+  --ring: 168 32% 52%;
+  --destructive: 0 53% 69%;
+  --success: 95 35% 45%;
+  --warning: 42 84% 61%;
+
+  /* slightly teal-tinted dark shell */
+  --background: 200 10% 12%;
+  --background-deep: 200 12% 9%;
+  --card: 200 10% 14%;
+  --card-foreground: 0 0% 95%;
+  --popover: 200 10% 16%;
+  --popover-foreground: 0 0% 95%;
+  --muted: 200 8% 18%;
+  --muted-foreground: 200 8% 70%;
+  --secondary: 200 8% 18%;
+  --secondary-foreground: 0 0% 95%;
+  --accent: 200 10% 20%;
+  --accent-hover: 200 10% 24%;
+  --accent-foreground: 168 32% 72%;
+  --border: 180 18% 32%;
+  --input: 180 18% 32%;
+  --input-background: 200 10% 16%;
+  --sidebar: 200 12% 10%;
+  --sidebar-deep: 200 14% 8%;
+  --menu: var(--sidebar);
+  --header: 200 12% 10%;
+  --foreground: 0 0% 95%;
+
+  color-scheme: dark;
+}
+
+html[data-skin='soft'].dark .panda-menu,
+html[data-skin='soft'].dark .bg-sidebar .panda-menu {
+  --menu-item-radius: 12px;
+  --menu-item-active-color: #5bb8b0;
+  --menu-item-active-background-color: rgb(91 184 176 / 20%);
+  --menu-item-hover-color: #5bb8b0;
+  --menu-item-hover-background-color: rgb(91 184 176 / 12%);
+  --menu-submenu-hover-color: #5bb8b0;
+  --menu-submenu-active-color: #5bb8b0;
+}
+
+html[data-skin='soft'].dark .panda-menu .panda-menu-item.is-active,
+html[data-skin='soft'].dark .panda-menu .is-active > .panda-menu-item,
+html[data-skin='soft'].dark .panda-menu .is-active > .panda-sub-menu-content {
+  color: #5bb8b0 !important;
+  background: rgb(91 184 176 / 20%) !important;
+  border-radius: 12px;
+}
+
+html[data-skin='soft'].dark .panda-menu .panda-menu-item:hover,
+html[data-skin='soft'].dark .panda-menu .panda-sub-menu-content:hover {
+  color: #5bb8b0 !important;
+  background: rgb(91 184 176 / 12%) !important;
+}
+
+html[data-skin='soft'].dark body,
+html[data-skin='soft'].dark #app {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background-deep)) !important;
+}
+
+html[data-skin='soft'].dark .panda-layout-sidebar,
+html[data-skin='soft'].dark aside,
+html[data-skin='soft'].dark .bg-sidebar,
+html[data-skin='soft'].dark .panda-layout-header,
+html[data-skin='soft'].dark header,
+html[data-skin='soft'].dark .bg-header {
+  color: hsl(var(--foreground)) !important;
+  background-color: hsl(var(--sidebar)) !important;
+}
+
+html[data-skin='soft'].dark main,
+html[data-skin='soft'].dark #__panda_main_content,
+html[data-skin='soft'].dark .bg-background,
+html[data-skin='soft'].dark .bg-background-deep {
+  color: hsl(var(--foreground)) !important;
+  background-color: hsl(var(--background-deep)) !important;
+}
+
+html[data-skin='soft'].dark .bg-card {
+  background-color: hsl(var(--card)) !important;
+}
+
+/* monitor panels — Card / Descriptions / Progress / Statistic */
+html[data-skin='soft'].dark .ant-card,
+html[data-skin='soft'].dark .ant-card-body,
+html[data-skin='soft'].dark .ant-card-head,
+html[data-skin='soft'].dark .ant-pro-card {
+  color: rgb(255 255 255 / 88%) !important;
+  background: #1a2224 !important;
+  border-color: #3d6b6b !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .ant-card-head {
+  border-bottom-color: #3d6b6b !important;
+}
+
+html[data-skin='soft'].dark .ant-card-head-title,
+html[data-skin='soft'].dark .ant-card-extra {
+  color: rgb(255 255 255 / 88%) !important;
+}
+
+html[data-skin='soft'].dark .ant-descriptions,
+html[data-skin='soft'].dark .ant-descriptions-view,
+html[data-skin='soft'].dark .ant-descriptions-item-label,
+html[data-skin='soft'].dark .ant-descriptions-item-content,
+html[data-skin='soft'].dark .ant-descriptions-row > th,
+html[data-skin='soft'].dark .ant-descriptions-row > td {
+  color: rgb(255 255 255 / 88%) !important;
+  background: #1a2224 !important;
+  border-color: #3d6b6b !important;
+}
+
+html[data-skin='soft'].dark
+  .ant-descriptions-bordered
+  .ant-descriptions-item-label {
+  color: rgb(255 255 255 / 65%) !important;
+  background: #1e2628 !important;
+}
+
+html[data-skin='soft'].dark
+  .ant-descriptions-bordered
+  .ant-descriptions-item-content {
+  background: #171d1f !important;
+}
+
+html[data-skin='soft'].dark .ant-progress .ant-progress-text {
+  color: rgb(255 255 255 / 88%) !important;
+}
+
+html[data-skin='soft'].dark .ant-statistic-title {
+  color: rgb(255 255 255 / 55%) !important;
+}
+
+html[data-skin='soft'].dark .ant-statistic-content {
+  color: rgb(255 255 255 / 88%) !important;
+}
+
+html[data-skin='soft'].dark .ant-drawer-content,
+html[data-skin='soft'].dark .ant-drawer-header,
+html[data-skin='soft'].dark .ant-drawer-body {
+  color: rgb(255 255 255 / 88%) !important;
+  background: #1a2224 !important;
+}
+
+html[data-skin='soft'].dark .ant-drawer-header {
+  border-bottom-color: #3d6b6b !important;
+}
+
+html[data-skin='soft'].dark .ant-empty-description {
+  color: rgb(255 255 255 / 55%) !important;
+}
+
+html[data-skin='soft'].dark .text-foreground {
+  color: rgb(255 255 255 / 88%) !important;
+}
+
+html[data-skin='soft'].dark .text-secondary-foreground {
+  color: rgb(255 255 255 / 55%) !important;
+}
+
+html[data-skin='soft'].dark .border-border {
+  border-color: #3d6b6b !important;
+}
+
+/* form controls — dark paper + teal border, large radius */
+html[data-skin='soft'].dark .ant-input,
+html[data-skin='soft'].dark .ant-input-affix-wrapper,
+html[data-skin='soft'].dark .ant-input-number,
+html[data-skin='soft'].dark .ant-input-number-affix-wrapper,
+html[data-skin='soft'].dark .ant-select .ant-select-selector,
+html[data-skin='soft'].dark .ant-select.ant-select-outlined,
+html[data-skin='soft'].dark .ant-select.ant-select-filled,
+html[data-skin='soft'].dark .ant-picker {
+  color: rgb(255 255 255 / 88%) !important;
+  outline: none !important;
+  background-color: #1a2224 !important;
+  border-color: #3d6b6b !important;
+  border-style: solid !important;
+  border-width: 2px !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .ant-input-affix-wrapper .ant-input,
+html[data-skin='soft'].dark .ant-input-number-input {
+  color: rgb(255 255 255 / 88%) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .ant-input::placeholder,
+html[data-skin='soft'].dark .ant-input-number-input::placeholder,
+html[data-skin='soft'].dark .ant-select-selection-placeholder,
+html[data-skin='soft'].dark .ant-picker-input > input::placeholder {
+  color: rgb(255 255 255 / 38%) !important;
+  opacity: 1;
+}
+
+html[data-skin='soft'].dark .ant-input:hover,
+html[data-skin='soft'].dark
+  .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled):hover,
+html[data-skin='soft'].dark .ant-input-number:hover,
+html[data-skin='soft'].dark
+  .ant-select:not(.ant-select-disabled):hover
+  .ant-select-selector,
+html[data-skin='soft'].dark
+  .ant-select.ant-select-outlined:not(.ant-select-disabled):hover,
+html[data-skin='soft'].dark .ant-picker:hover {
+  background-color: #1f2a2c !important;
+  border-color: #5bb8b0 !important;
+}
+
+html[data-skin='soft'].dark .ant-input:focus,
+html[data-skin='soft'].dark .ant-input-focused,
+html[data-skin='soft'].dark .ant-input-affix-wrapper-focused,
+html[data-skin='soft'].dark .ant-input-number-focused,
+html[data-skin='soft'].dark .ant-select-focused .ant-select-selector,
+html[data-skin='soft'].dark .ant-select-open .ant-select-selector,
+html[data-skin='soft'].dark .ant-select-focused.ant-select-outlined,
+html[data-skin='soft'].dark .ant-select-open.ant-select-outlined,
+html[data-skin='soft'].dark .ant-picker-focused {
+  outline: none !important;
+  background-color: #1a2224 !important;
+  border-color: #5bb8b0 !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .ant-btn {
+  border-radius: 18px;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .ant-btn-default {
+  color: rgb(255 255 255 / 85%) !important;
+  background: #1a2224 !important;
+  border-color: #3d6b6b !important;
+  border-width: 2px !important;
+}
+
+html[data-skin='soft'].dark .ant-btn-primary {
+  color: #0d1a1a !important;
+  background: #5bb8b0 !important;
+  border-color: #5bb8b0 !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .ant-select-dropdown,
+html[data-skin='soft'].dark .ant-picker-dropdown .ant-picker-panel-container {
+  background: #1a2224 !important;
+  border: 2px solid #3d6b6b !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html[data-skin='soft'].dark .vxe-grid,
+html[data-skin='soft'].dark .vxe-table {
+  --vxe-ui-font-color: rgb(255 255 255 / 85%);
+  --vxe-ui-font-primary-color: #5bb8b0;
+  --vxe-ui-layout-background-color: #171d1f;
+  --vxe-ui-table-header-background-color: #1e2628;
+  --vxe-ui-table-body-background-color: #171d1f;
+  --vxe-ui-table-border-color: #3d6b6b;
+  --vxe-ui-table-row-hover-background-color: rgb(91 184 176 / 10%);
+  --vxe-ui-input-border-color: #3d6b6b;
+}
+
+html[data-skin='soft'].dark .vxe-grid,
+html[data-skin='soft'].dark .vxe-table,
+html[data-skin='soft'].dark .vxe-grid--form-wrapper,
+html[data-skin='soft'].dark .vxe-grid--layout-body-wrapper,
+html[data-skin='soft'].dark .vxe-table--body-wrapper,
+html[data-skin='soft'].dark .vxe-table--header-wrapper {
+  color: rgb(255 255 255 / 85%);
+  background-color: #171d1f !important;
+}
+
+html[data-skin='soft'].dark .vxe-header--column {
+  color: rgb(255 255 255 / 75%) !important;
+  background-color: #1e2628 !important;
+}
+
+html[data-skin='soft'].dark .flex-auto.overflow-hidden.p-px {
+  padding: 1px;
+  overflow: visible;
+}

@@ -1,0 +1,17 @@
+{
+  "id": "finance-trust",
+  "label": "Finance Trust",
+  "prompt": "金融后台，深蓝稳重，紧凑正式",
+  "archetype": "finance",
+  "source": "ai",
+  "description": "金融政务：深蓝主色、紧凑正式",
+  "mode": "light",
+  "seed": {
+    "colorPrimary": "#1B4F72",
+    "colorInfo": "#3B82F6",
+    "borderRadius": 6,
+    "lineWidth": 1,
+    "controlHeight": 30,
+    "fontSize": 13
+  }
+}

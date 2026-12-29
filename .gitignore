@@ -1,92 +1,62 @@
-# Dependencies
 node_modules
-.pnpm-store
-jspm_packages
-
-# Build output
+.DS_Store
 dist
 dist-ssr
-build
-out
+dist.zip
+dist.tar
+dist.war
+.nitro
 .output
-
-# @file-viewer/vite-plugin 生成的本地预览资源
-/apps/*/public/flyfish-viewer-assets.json
-/apps/*/public/vendor/docx/
-/apps/*/public/vendor/pdf/
-/apps/*/public/vendor/xlsx/
-
-# Cache
+*-dist.zip
+*-dist.tar
+*-dist.war
+coverage
+*.local
 .cache
 .temp
-.tmp
-.turbo
-.eslintcache
+dev-dist
 .stylelintcache
-.parcel-cache
-.vite
-.vitepress/cache
+yarn.lock
+package-lock.json
+.VSCodeCounter
+**/backend-mock/data
+.omx
+.pnpm-store
+# local env files
+.env.local
+.env.*.local
+.eslintcache
 
-# Coverage / Test
-coverage
-*.lcov
-.nyc_output
-cypress/videos
-cypress/screenshots
-playwright-report
-test-results
-
-# Editor / IDE
-!.vscode/
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-.idea
-*.swp
-*.swo
-*.sublime-workspace
-*.sublime-project
-
-# Logs
 logs
 *.log
 npm-debug.log*
-pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 lerna-debug.log*
+vite.config.mts.*
+vite.config.mjs.*
+vite.config.js.*
+vite.config.ts.*
 
-# OS
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Env
-.env.local
-.env.*.local
-!.env.development
-!.env.production
-
-# TypeScript
-*.tsbuildinfo
-
-# Misc
-*.local
+# Editor directories and files
+.idea
+# .vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 .history
+.cursor
 
-# Deployment
-.netlify
-.vercel
-
-# Lockfile policy: 保留 pnpm-lock.yaml，忽略其他包管理器锁文件
-package-lock.json
-yarn.lock
-
-# Local Tasks
-tasks/
-
-/apps/admin/plugins.generated.ts
+# AI
+.agent
+.agents
+.claude
+.codex
+.worktrees
+skills-lock.json
+.atomcode
+datalog
+.playwright-mcp

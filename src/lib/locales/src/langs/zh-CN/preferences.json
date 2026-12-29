@@ -1,0 +1,354 @@
+{
+  "title": "偏好设置",
+  "subtitle": "自定义偏好设置 & 实时预览",
+  "enableStickyPreferencesNavigationBar": "开启首选项导航栏吸顶效果",
+  "disableStickyPreferencesNavigationBar": "关闭首选项导航栏吸顶效果",
+  "resetTitle": "重置偏好设置",
+  "resetTip": "数据有变化，点击可进行重置",
+  "resetSuccess": "重置偏好设置成功",
+  "appearance": "外观",
+  "layout": "布局",
+  "content": "内容",
+  "other": "其它",
+  "wide": "流式",
+  "compact": "定宽",
+  "followSystem": "跟随系统",
+  "vertical": "垂直",
+  "verticalTip": "侧边垂直菜单模式",
+  "horizontal": "水平",
+  "horizontalTip": "水平菜单模式，菜单全部显示在顶部",
+  "twoColumn": "双列菜单",
+  "twoColumnTip": "垂直双列菜单模式",
+  "headerSidebarNav": "侧边导航",
+  "headerSidebarNavTip": "顶部通栏，侧边导航模式",
+  "headerTwoColumn": "混合双列",
+  "headerTwoColumnTip": "双列、水平菜单共存模式",
+  "mixedMenu": "混合垂直",
+  "mixedMenuTip": "垂直水平菜单共存",
+  "fullContent": "内容全屏",
+  "fullContentTip": "不显示任何菜单，只显示内容主体",
+  "normal": "常规",
+  "plain": "朴素",
+  "rounded": "圆润",
+  "copyPreferences": "复制偏好设置",
+  "enableCopyPreferences": "显示复制偏好设置按钮",
+  "copyPreferencesSuccessTitle": "复制成功",
+  "copyPreferencesSuccess": "复制成功，请在 app 下的 `src/preferences.ts`内进行覆盖",
+  "clearAndLogout": "清空缓存 & 退出登录",
+  "mode": "模式",
+  "general": "通用",
+  "language": "语言",
+  "timezone": "时区",
+  "dynamicTitle": "动态标题",
+  "watermark": "水印",
+  "watermarkContent": "请输入水印文案",
+  "watermarkMode": {
+    "title": "水印模式",
+    "light": "明水印",
+    "dark": "暗水印"
+  },
+  "watermarkShowName": "显示姓名",
+  "watermarkShowAccount": "显示账号",
+  "watermarkShowTime": "显示当前时间",
+  "watermarkTimeFormat": "时间格式",
+  "navStyle": {
+    "title": "导航样式",
+    "classic": "经典",
+    "classicTip": "侧栏与内容区贴边相接",
+    "embedded": "嵌入式",
+    "embeddedTip": "内容区是一张圆角卡片，嵌在侧栏底色上",
+    "floating": "浮动式",
+    "floatingTip": "侧栏是悬浮的圆角卡片，与边缘留出间距"
+  },
+  "checkUpdates": "定时检查更新",
+  "position": {
+    "title": "偏好设置位置",
+    "header": "顶栏",
+    "auto": "自动",
+    "fixed": "固定",
+    "userDropdown": "用户下拉窗"
+  },
+  "sidebar": {
+    "buttons": "显示按钮",
+    "buttonFixed": "固定按钮",
+    "buttonCollapsed": "折叠按钮",
+    "title": "侧边栏",
+    "width": "宽度",
+    "visible": "显示侧边栏",
+    "draggable": "侧边栏菜单拖拽",
+    "collapsed": "折叠菜单",
+    "collapsedShowTitle": "折叠显示菜单名",
+    "autoActivateChild": "自动激活子菜单",
+    "autoActivateChildTip": "点击顶层菜单时,自动激活第一个子菜单或者上一次激活的子菜单",
+    "expandOnHover": "鼠标悬停展开",
+    "expandOnHoverTip": "鼠标在折叠区域悬浮时，`启用`则展开当前子菜单，`禁用`则展开整个侧边栏"
+  },
+  "tabbar": {
+    "title": "标签栏",
+    "enable": "启用标签栏",
+    "icon": "显示标签栏图标",
+    "showMore": "显示更多按钮",
+    "showMaximize": "显示最大化按钮",
+    "persist": "持久化标签页",
+    "visitHistory": "访问历史记录",
+    "visitHistoryTip": "开启后，标签栏会记录标签访问历史\n关闭当前标签，会自动选中上一个打开的标签",
+    "maxCount": "最大标签数",
+    "maxCountTip": "每次打开新的标签时如果超过最大标签数，\n会自动关闭一个最先打开的标签\n设置为 0 则不限制",
+    "draggable": "启动拖拽排序",
+    "groupByModule": "按模块分组",
+    "groupByModuleTip": "页签按所属一级菜单归组，点组名收起或展开；\n收起后显示该组打开的页面数，当前页仍然露出",
+    "quickSwitch": "快捷序号",
+    "quickSwitchTip": "前 9 个页签显示序号，按 Alt + 数字切换；\n光标在输入框或弹窗中时不响应",
+    "wheelable": "启用纵向滚轮响应",
+    "middleClickClose": "点击鼠标中键关闭标签页",
+    "wheelableTip": "开启后，标签栏区域可以响应滚轮的纵向滚动事件。\n关闭时，只能响应系统的横向滚动事件（需要按下Shift再滚动滚轮）",
+    "styleType": {
+      "title": "标签页风格",
+      "segment": "分段",
+      "chrome": "谷歌",
+      "card": "卡片",
+      "plain": "朴素",
+      "brisk": "轻快",
+      "button": "按钮",
+      "capsule": "胶囊",
+      "indicator": "指示线"
+    },
+    "contextMenu": {
+      "reload": "重新加载",
+      "close": "关闭",
+      "pin": "固定",
+      "unpin": "取消固定",
+      "closeLeft": "关闭左侧标签页",
+      "closeRight": "关闭右侧标签页",
+      "closeOther": "关闭其它标签页",
+      "closeAll": "关闭全部标签页",
+      "openInNewWindow": "在新窗口打开",
+      "maximize": "最大化",
+      "restoreMaximize": "还原"
+    }
+  },
+  "navigationMenu": {
+    "title": "导航菜单",
+    "style": "导航菜单风格",
+    "accordion": "侧边导航菜单手风琴模式",
+    "split": "导航菜单分离",
+    "splitTip": "开启时，侧边栏显示顶栏对应菜单的子菜单"
+  },
+  "breadcrumb": {
+    "title": "面包屑导航",
+    "enable": "开启面包屑导航",
+    "icon": "显示面包屑图标",
+    "home": "显示首页按钮",
+    "style": "面包屑风格",
+    "hideOnlyOne": "仅有一个时隐藏",
+    "background": "背景"
+  },
+  "animation": {
+    "title": "动画",
+    "loading": "页面切换 Loading",
+    "transition": "页面切换动画",
+    "progress": "页面切换进度条"
+  },
+  "sync": {
+    "error": "保存失败，点击重试",
+    "idle": "等待同步",
+    "loading": "正在加载",
+    "pending": "等待同步",
+    "saved": "已同步",
+    "saving": "正在保存",
+    "retryTip": "上次保存失败，点击重试"
+  },
+  "density": {
+    "title": "界面密度",
+    "tip": "控制组件高度与字号的组合，紧凑档会联动收紧标签页与侧边栏",
+    "ultraCompact": "极紧凑",
+    "compact": "紧凑",
+    "standard": "标准",
+    "comfortable": "舒展",
+    "loose": "宽松"
+  },
+  "theme": {
+    "title": "主题",
+    "radius": "圆角",
+    "radiusPreset": {
+      "square": "直角",
+      "soft": "微圆",
+      "balanced": "平衡",
+      "mellow": "柔和",
+      "modern": "现代",
+      "round": "圆润"
+    },
+    "fontSize": "字体大小",
+    "fontSizeTip": "调整全局字体大小，实时预览效果",
+    "light": "浅色",
+    "dark": "深色",
+    "darkSidebar": "深色侧边栏",
+    "darkSidebarTip": "当主题为浅色，布局不为水平菜单或不为内容全屏时可开启",
+    "darkSidebarSub": "深色侧边栏子栏",
+    "darkSidebarSubTip": "当主题为浅色，开启深色侧边栏且布局使用双列菜单模式时可开启",
+    "darkHeader": "深色顶栏",
+    "weakMode": "色弱模式",
+    "grayMode": "灰色模式",
+    "builtin": {
+      "title": "内置主题",
+      "classicBlue": "经典蓝",
+      "default": "默认",
+      "violet": "紫罗兰",
+      "pink": "樱花粉",
+      "rose": "玫瑰红",
+      "skyBlue": "天蓝色",
+      "deepBlue": "深蓝色",
+      "green": "浅绿色",
+      "deepGreen": "深绿色",
+      "orange": "橙黄色",
+      "yellow": "柠檬黄",
+      "zinc": "锌色灰",
+      "neutral": "中性色",
+      "slate": "石板灰",
+      "gray": "中灰色",
+      "custom": "自定义"
+    }
+  },
+  "header": {
+    "title": "顶栏",
+    "visible": "显示顶栏",
+    "fullWidth": "顶栏占满宽度",
+    "fullWidthTip": "开启后顶栏横跨整个页面，侧栏位于顶栏下方；\n仅侧边单栏导航可用",
+    "modeStatic": "静止",
+    "modeFixed": "固定",
+    "modeAuto": "自动隐藏和显示",
+    "modeAutoScroll": "滚动隐藏和显示",
+    "menuAlign": "菜单位置",
+    "menuAlignStart": "左侧",
+    "menuAlignEnd": "右侧",
+    "menuAlignCenter": "居中"
+  },
+  "footer": {
+    "title": "底栏",
+    "visible": "显示底栏",
+    "fixed": "固定在底部"
+  },
+  "copyright": {
+    "title": "版权",
+    "enable": "启用版权",
+    "companyName": "公司名",
+    "companySiteLink": "公司主页",
+    "date": "日期",
+    "icp": "ICP 备案号",
+    "icpLink": "ICP 网站链接"
+  },
+  "shortcutKeys": {
+    "title": "快捷键",
+    "global": "全局",
+    "search": "全局搜索",
+    "logout": "退出登录",
+    "escape": "关闭当前窗口",
+    "preferences": "偏好设置"
+  },
+  "widget": {
+    "title": "小部件",
+    "globalSearch": "全局搜索",
+    "globalSearchPosition": "全局搜索位置",
+    "fullscreen": "全屏",
+    "fullscreenPosition": "全屏按钮位置",
+    "themeToggle": "主题切换",
+    "themeTogglePosition": "主题切换位置",
+    "languageToggle": "语言切换",
+    "languageTogglePosition": "语言切换位置",
+    "notification": "通知",
+    "notificationPosition": "通知位置",
+    "sidebarToggle": "启用侧边栏切换",
+    "lockScreen": "锁屏",
+    "lockScreenPosition": "锁屏按钮位置",
+    "logoutButtonPosition": "退出按钮位置",
+    "header": "顶栏",
+    "userDropdown": "用户下拉窗",
+    "hidden": "已隐藏",
+    "refresh": "刷新",
+    "refreshPosition": "刷新按钮位置",
+    "timezone": "时区",
+    "timezonePosition": "时区按钮位置"
+  },
+  "antd": {
+    "tabLabel": "Antd 拓展",
+    "title": "业务偏好",
+    "fields": {
+      "enableFormFullscreen": {
+        "label": "启用表单全屏模式",
+        "tip": "子项目可在自己的业务场景中读取这个拓展配置。"
+      },
+      "tenantMode": {
+        "label": "租户模式",
+        "options": {
+          "single": {
+            "label": "单租户"
+          },
+          "multi": {
+            "label": "多租户"
+          }
+        }
+      },
+      "defaultTableSize": {
+        "label": "默认分页条数"
+      },
+      "reportTitle": {
+        "label": "报表默认标题",
+        "placeholder": "请输入报表默认标题"
+      }
+    }
+  },
+  "section": {
+    "general": {
+      "title": "显示与语言",
+      "desc": "时区、界面语言与动态标题，修改后立即生效"
+    },
+    "appearance": {
+      "title": "外观主题",
+      "desc": "主题模式与配色方案，修改后立即生效"
+    },
+    "scheme": {
+      "title": "配色方案",
+      "desc": "选择内置主色，或自定义主题色"
+    },
+    "shape": {
+      "title": "圆角与字号",
+      "desc": "控制界面元素的圆润程度与基础字号"
+    },
+    "accessibility": {
+      "title": "无障碍",
+      "desc": "灰度与色弱模式，便于特殊场景下使用"
+    },
+    "navigation": {
+      "title": "导航设置",
+      "desc": "布局模式、导航样式与菜单行为"
+    },
+    "sidebar": {
+      "title": "侧边栏",
+      "desc": "宽度、折叠与鼠标悬停展开"
+    },
+    "density": {
+      "title": "界面密度",
+      "desc": "联动收紧顶栏、菜单、侧边栏与页签的高度"
+    },
+    "content": {
+      "title": "内容区",
+      "desc": "内容区域采用流式还是定宽"
+    },
+    "tabbar": {
+      "title": "顶栏功能",
+      "desc": "多标签页、拖拽排序与标签外观"
+    },
+    "widget": {
+      "title": "顶栏部件",
+      "desc": "搜索、通知、全屏等按钮显示在顶栏还是用户菜单"
+    },
+    "footer": {
+      "title": "页脚与版权",
+      "desc": "底栏、版权信息与备案号"
+    },
+    "more": {
+      "title": "更多",
+      "desc": "页脚、版权与全局快捷键"
+    }
+  }
+}

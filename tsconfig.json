@@ -1,65 +1,55 @@
 {
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "./build/tsconfig/web-app.json",
   "compilerOptions": {
+    /* 基础编译目标 */
+    "target": "ESNext",
+
+    /* Vue & JSX/TSX 支持 */
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "useDefineForClassFields": true,
+    "rootDir": ".",
+
+    /* 模块与路径别名：paths 必须直接写在根 tsconfig，i18n-ally / ESLint 读根配置解析 `@/` */
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "paths": {
-      "#/*": ["./src/*"],
-      "@panda-core/design/bem": ["./src/lib/design/src/scss-bem/bem.scss"],
-      "@panda-core/shared/cache": ["./src/lib/shared/src/cache/index.ts"],
-      "@panda-core/shared/color": ["./src/lib/shared/src/color/index.ts"],
-      "@panda-core/shared/constants": [
-        "./src/lib/shared/src/constants/index.ts"
-      ],
-      "@panda-core/shared/global-state": [
-        "./src/lib/shared/src/global-state.ts"
-      ],
-      "@panda-core/shared/store": ["./src/lib/shared/src/store.ts"],
-      "@panda-core/shared/utils": ["./src/lib/shared/src/utils/index.ts"],
-      "@panda-core/shadcn-ui/components": [
-        "./src/lib/shadcn-ui/src/components/index.ts"
-      ],
-      "@panda-core/shadcn-ui/ui": ["./src/lib/shadcn-ui/src/ui/index.ts"],
-      "@panda-core/composables": ["./src/lib/composables/src/index.ts"],
-      "@panda-core/design": ["./src/lib/design/src/index.ts"],
-      "@panda-core/form-ui": ["./src/lib/form-ui/src/index.ts"],
-      "@panda-core/icons": ["./src/lib/icons/src/index.ts"],
-      "@panda-core/layout-ui": ["./src/lib/layout-ui/src/index.ts"],
-      "@panda-core/menu-ui": ["./src/lib/menu-ui/src/index.ts"],
-      "@panda-core/popup-ui": ["./src/lib/popup-ui/src/index.ts"],
-      "@panda-core/preferences": ["./src/lib/core-preferences/src/index.ts"],
-      "@panda-core/shadcn-ui": ["./src/lib/shadcn-ui/src/index.ts"],
-      "@panda-core/tabs-ui": ["./src/lib/tabs-ui/src/index.ts"],
-      "@panda-core/typings": ["./src/lib/typings/src/index.ts"],
-      "@panda/common-ui/es/loading": [
-        "./src/lib/common-ui/src/components/loading/index.ts"
-      ],
-      "@panda/common-ui/es/tippy": [
-        "./src/lib/common-ui/src/components/tippy/index.ts"
-      ],
-      "@panda/plugins/antv-g2": ["./src/lib/plugins/src/antv-g2/index.ts"],
-      "@panda/plugins/motion": ["./src/lib/plugins/src/motion/index.ts"],
-      "@panda/plugins/vxe-table": ["./src/lib/plugins/src/vxe-table/index.ts"],
-      "@panda/skins/styles/soft.css": ["./src/lib/skins/src/styles/soft.css"],
-      "@panda/styles/global": ["./src/lib/styles/src/global/index.scss"],
-      "@panda/tailwind-config/theme": ["./build/tailwind/theme.css"],
-      "@panda/types/global": ["./src/lib/types/global.d.ts"],
-      "@panda/access": ["./src/lib/access/src/index.ts"],
-      "@panda/common-ui": ["./src/lib/common-ui/src/index.ts"],
-      "@panda/constants": ["./src/lib/constants/src/index.ts"],
-      "@panda/hooks": ["./src/lib/hooks/src/index.ts"],
-      "@panda/icons": ["./src/lib/icons-app/src/index.ts"],
-      "@panda/layouts": ["./src/lib/layouts/src/index.ts"],
-      "@panda/locales": ["./src/lib/locales/src/index.ts"],
-      "@panda/plugins": ["./src/lib/plugins/src/index.ts"],
-      "@panda/preferences": ["./src/lib/preferences/src/index.ts"],
-      "@panda/request": ["./src/lib/request/src/index.ts"],
-      "@panda/skins": ["./src/lib/skins/src/index.ts"],
-      "@panda/stores": ["./src/lib/stores/src/index.ts"],
-      "@panda/styles": ["./src/lib/styles/src/index.ts"],
-      "@panda/types": ["./src/lib/types/src/index.ts"],
-      "@panda/utils": ["./src/lib/utils/src/index.ts"]
-    }
+      "@/*": ["./apps/admin/src/*"]
+    },
+
+    /* 严格的类型检查 */
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "build/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/__tests__/**", "**/*.test.ts"]
+  /* 包含需要编译的文件范围 */
+  "include": [
+    "apps/*/src/**/*.ts",
+    "apps/*/src/**/*.d.ts",
+    "apps/*/src/**/*.tsx",
+    "apps/*/src/**/*.vue",
+    "apps/*/vite.config.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.d.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/*/src/**/*.vue",
+    "packages/*/vite.config.ts",
+    "plugins/*/src/**/*.ts",
+    "plugins/*/src/**/*.d.ts",
+    "plugins/*/src/**/*.tsx",
+    "plugins/*/src/**/*.vue",
+    "plugins/*/vite.config.ts",
+    "scripts/**/*.ts",
+    "types/**/*.d.ts"
+  ],
+  /* 排除不需要编译的目录 */
+  "exclude": ["node_modules", "**/node_modules", "dist", "**/*.js"]
 }

@@ -1,4 +1,5 @@
-import type { SysUserRow, UserLoginLockResult } from '@panova/framework/service/api'
+import type { UserLoginLockResult } from '@panova/framework/service/api'
+import type { PlatformUserRow } from '../api'
 import { fetchUserLoginLocks, fetchUserLoginUnlock } from '@panova/framework/service/api'
 import { toastRequestError } from '@panova/framework/service/request-toast'
 import { toast } from '@panova/ui/lib/toast'
@@ -25,7 +26,7 @@ export function useUserLoginLock() {
   const { loading, run, invalidate } = useRaceGuard()
 
   /** 当前查看登录锁定的用户 */
-  const row = shallowRef<Nullable<SysUserRow>>(null)
+  const row = shallowRef<Nullable<PlatformUserRow>>(null)
 
   /** 账号、邮箱、手机号各自的锁定状态 */
   const locks = shallowRef<UserLoginLockResult[]>([])
@@ -39,7 +40,7 @@ export function useUserLoginLock() {
    *
    * @param target 要查询的用户行
    */
-  async function load(target: SysUserRow) {
+  async function load(target: PlatformUserRow) {
     await run(async (isStale) => {
       try {
         const list = await fetchUserLoginLocks(target.id)
@@ -60,7 +61,7 @@ export function useUserLoginLock() {
    *
    * @param target 要查看的用户行
    */
-  async function handleOpenSheet(target: SysUserRow) {
+  async function handleOpenSheet(target: PlatformUserRow) {
     row.value = target
     locks.value = []
     showSheet()

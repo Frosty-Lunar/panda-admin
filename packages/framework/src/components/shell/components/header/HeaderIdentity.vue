@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogOut, ShieldCheck, ShieldExclamationPoint } from '@lucide/vue'
+import { LogOut, ShieldExclamationPoint } from '@lucide/vue'
 import { useImpersonation } from '@panova/framework/composables/business'
 import { TOUR_ANCHOR } from '@panova/framework/constants/tour'
 import { formatDisplayDateTime } from '@panova/framework/lib/dayjs'
@@ -12,7 +12,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TenantSwitcher from './TenantSwitcher.vue'
 
-// 顶栏的当前身份：代入时显示代入标识，点开可查看详情并退出；平台显示平台标识；租户交给租户切换器
+// 顶栏保留代入提示和租户切换入口
 defineOptions({ name: 'HeaderIdentity' })
 
 const { t } = useI18n()
@@ -113,15 +113,5 @@ const expiredAtText = computed(() => {
       </LoadingButton>
     </PopoverContent>
   </Popover>
-  <!-- 平台标识：移动端只留盾牌图标给面包屑让出宽度，文字保留给读屏 -->
-  <span
-    v-else-if="authStore.isPlatformWorkspace"
-    :data-tour="TOUR_ANCHOR.IDENTITY"
-    class="row-inline h-control shrink-0 gap-tight rounded-md bg-primary/10 px-tight text-xs font-medium text-primary"
-    :title="t('nav.namespace.platform')"
-  >
-    <ShieldCheck class="size-3.5 shrink-0" aria-hidden="true" />
-    <span class="max-md:sr-only">{{ t('nav.namespace.platform') }}</span>
-  </span>
-  <TenantSwitcher v-else />
+  <TenantSwitcher v-else-if="!authStore.isPlatformWorkspace" />
 </template>

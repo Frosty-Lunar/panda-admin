@@ -1,5 +1,6 @@
-import type { SysRoleResult, SysUserRow } from '@panova/framework/service/api'
+import type { SysRoleResult } from '@panova/framework/service/api'
 import type { TransferOption, TransferOptionValue } from '@panova/ui/components/ui-ext/transfer'
+import type { PlatformUserRow } from '../api'
 import type { UsePlatformRoleOptionsReturn } from './usePlatformRoleOptions'
 import { invalidateTableInitializations } from '@panova/framework/composables/table-filter'
 import { ROLE_CODE } from '@panova/framework/enums'
@@ -39,7 +40,7 @@ export function useUserRoleAssign(options: Options) {
   const { state: submitting, setTrue: startSubmit, setFalse: stopSubmit } = useBoolean()
 
   /** 当前正在分配平台角色的用户 */
-  const row = shallowRef<Nullable<SysUserRow>>(null)
+  const row = shallowRef<Nullable<PlatformUserRow>>(null)
 
   /** 用户当前已分配的平台角色 */
   const currentRoles = shallowRef<SysRoleResult[]>([])
@@ -80,7 +81,7 @@ export function useUserRoleAssign(options: Options) {
    *
    * @param target 要分配角色的用户
    */
-  async function handleOpenSheet(target: SysUserRow) {
+  async function handleOpenSheet(target: PlatformUserRow) {
     row.value = target
     currentRoles.value = []
     selectedIds.value = []
@@ -128,7 +129,7 @@ export function useUserRoleAssign(options: Options) {
     // 1. 确认当前用户和角色选择有效，加载或提交期间不重复保存
     const target = row.value
 
-    if (!target || loading.value || submitting.value) {
+    if (!target || target.version == null || loading.value || submitting.value) {
       return
     }
     if (selectedIds.value.length === 0) {

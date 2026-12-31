@@ -9,7 +9,6 @@ import { cn } from '@panova/ui/lib/cn'
 import { computed } from 'vue'
 import TaskEntry from '../header/background-task/TaskEntry.vue'
 import FullscreenToggle from '../header/FullscreenToggle.vue'
-import HeaderEnv from '../header/HeaderEnv.vue'
 import HeaderIdentity from '../header/HeaderIdentity.vue'
 import HeaderSupport from '../header/HeaderSupport.vue'
 import NotificationBell from '../header/notifications/NotificationBell.vue'
@@ -122,7 +121,6 @@ const SPAN_PAGE_CLASS: Record<App.LayoutMode, string> = {
     </div>
     <!-- 右侧工具区；语言、主题与系统设置在最右侧的账号菜单里 -->
     <div class="ml-auto row max-w-full min-w-0 shrink-0 flex-nowrap gap-tight">
-      <HeaderEnv />
       <HeaderIdentity />
       <SearchTrigger v-if="appStore.settings.searchVisible" :icon-only="hasNavItems" />
       <TaskEntry />

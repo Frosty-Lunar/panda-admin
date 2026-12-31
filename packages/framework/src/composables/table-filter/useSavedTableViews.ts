@@ -1,12 +1,14 @@
 import type { FilterViewType, TableViewConfig, UserTableViewResult } from '@panova/framework/service/api'
 import type { ComputedRef, Ref } from 'vue'
 import type { UseTableInitializeReturn } from './utils/initialize-query'
+import { TABLE_KEY } from '@panova/framework/constants/table-key'
 import {
   fetchUserTableViewCreate,
   fetchUserTableViewDefault,
   fetchUserTableViewDelete,
   fetchUserTableViewUpdate,
 } from '@panova/framework/service/api'
+import { deletePandaUserView, savePandaUserView } from '@panova/framework/service/api/system/panda-user-table'
 import { toastRequestError } from '@panova/framework/service/request-toast'
 import { toast } from '@panova/ui/lib/toast'
 import { useBoolean } from '@panova/utils/composables/useBoolean'
@@ -33,6 +35,8 @@ export function useSavedTableViews(options: UseSavedTableViewsOptions) {
   const { t } = useI18n()
 
   const { initialization } = options
+
+  const isPandaUser = initialization.tableKey === TABLE_KEY.PLATFORM_USER
 
   /** 当前表格可用的个人视图 */
   const views = computed(() => initialization.data.value?.filter?.views ?? [])
@@ -100,13 +104,15 @@ export function useSavedTableViews(options: UseSavedTableViewsOptions) {
     startSaving()
     try {
       // 1. 保存当前已应用的配置，取得服务端生成的视图 ID
-      const id = await fetchUserTableViewCreate({
-        tableKey: initialization.tableKey,
-        name,
-        viewType: options.viewType.value,
-        viewConfig: options.viewConfig.value,
-        sort: views.value.length,
-      })
+      const id = isPandaUser
+        ? await savePandaUserView(name, options.viewType.value, options.viewConfig.value)
+        : await fetchUserTableViewCreate({
+            tableKey: initialization.tableKey,
+            name,
+            viewType: options.viewType.value,
+            viewConfig: options.viewConfig.value,
+            sort: views.value.length,
+          })
 
       // 2. 重新读取后再按 ID 选中，使用服务端返回的完整视图配置
       if (!await refresh(scopeKey, id))
@@ -136,13 +142,18 @@ export function useSavedTableViews(options: UseSavedTableViewsOptions) {
 
     startSaving()
     try {
-      await fetchUserTableViewUpdate(view.id, {
-        name: view.name,
-        viewType: options.viewType.value,
-        viewConfig: options.viewConfig.value,
-        sort: view.sort,
-        version: view.version,
-      })
+      if (isPandaUser) {
+        await savePandaUserView(view.name, options.viewType.value, options.viewConfig.value, view)
+      }
+      else {
+        await fetchUserTableViewUpdate(view.id, {
+          name: view.name,
+          viewType: options.viewType.value,
+          viewConfig: options.viewConfig.value,
+          sort: view.sort,
+          version: view.version,
+        })
+      }
 
       // 2. 保存后重新读取并按原 ID 选中，后续编辑使用最新版本号
       if (!await refresh(scopeKey, view.id))
@@ -171,7 +182,10 @@ export function useSavedTableViews(options: UseSavedTableViewsOptions) {
 
     startSaving()
     try {
-      await fetchUserTableViewDelete(view.id, view.version)
+      if (isPandaUser)
+        await deletePandaUserView(view)
+      else
+        await fetchUserTableViewDelete(view.id, view.version)
       if (!await refresh(scopeKey))
         return false
       toast.success(t('advancedFilter.viewDeleted'))
@@ -198,7 +212,14 @@ export function useSavedTableViews(options: UseSavedTableViewsOptions) {
 
     startSaving()
     try {
-      await fetchUserTableViewDefault(view.id)
+      if (isPandaUser) {
+        if (!view.viewConfig)
+          return false
+        await savePandaUserView(view.name, view.viewType, view.viewConfig, view, true)
+      }
+      else {
+        await fetchUserTableViewDefault(view.id)
+      }
       if (!await refresh(scopeKey, view.id))
         return false
       toast.success(t('advancedFilter.defaultViewUpdated'))

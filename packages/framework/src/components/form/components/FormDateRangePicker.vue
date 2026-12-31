@@ -366,13 +366,14 @@ function handleClear() {
     <ClearableControl
       :clearable="showClear"
       :disabled="props.disabled"
-      :class="cn('h-control', props.variant === 'group' ? 'min-w-0 flex-1' : 'w-full', props.class)"
+      :class="cn(props.variant === 'group' && hasValue ? 'min-h-control' : 'h-control', props.variant === 'group' ? 'min-w-0 flex-1' : 'w-full', props.class)"
       @clear="handleClear"
     >
       <PopoverTrigger as-child>
         <FormPickerTrigger
           v-bind="$attrs"
           :label="displayValue"
+          :wrap-label="props.variant === 'group' && hasValue"
           :empty="!hasValue"
           :variant="props.variant"
           :disabled="props.disabled"

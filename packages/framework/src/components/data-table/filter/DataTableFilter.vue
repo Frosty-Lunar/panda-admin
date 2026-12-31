@@ -134,9 +134,9 @@ const saveConfirmDisabled = computed(() => props.ctx == null
         v-if="props.ctx.mode.value === FILTER_VIEW_TYPE.BASIC"
         class="flex w-full flex-wrap items-start gap-tight"
       >
-        <div class="table-filter-grid flex-1 basis-3xl">
+        <div class="flex min-w-0 flex-1 basis-3xl flex-wrap items-start gap-tight">
           <BasicFilterBar :limit="basicFieldLimit" />
-          <div v-if="!isNarrow" class="justify-self-start">
+          <div v-if="!isNarrow">
             <FilterFieldPicker />
           </div>
         </div>

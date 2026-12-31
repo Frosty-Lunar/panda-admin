@@ -60,7 +60,7 @@ const error = computed(() => {
 
 /** 字段配置控制可选操作符，前端不自行放宽范围 */
 const operatorOptions = computed<SelectOption[]>(() => (field.value?.allowedOperators ?? []).map(operator => ({
-  label: operatorDict.label(operator),
+  label: operatorDict.label(operator, t(`advancedFilter.operators.${operator}`)),
   value: operator,
 })))
 

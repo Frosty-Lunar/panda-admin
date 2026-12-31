@@ -102,7 +102,12 @@ export function useTableFilter(options: TableFilterSetupContext): TableFilterCon
   })
 
   /** 从字典缓存或字段自带的固定选项读取下拉选项 */
-  const { getFieldOptions } = useTableFilterOptions()
+  const { getFieldOptions } = useTableFilterOptions((value, field) =>
+    options.tableKey === 'platform.system.user' && field.fieldKey === 'status'
+      ? t(value === '1'
+          ? 'common.enabled'
+          : 'common.disabled')
+      : value)
 
   /** 当前表格可用的个人视图列表；未启用高级筛选时过滤掉高级视图 */
   const views = computed(() => {

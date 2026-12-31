@@ -1,7 +1,7 @@
 import type { DataTableRowAction } from '@panova/framework/components/data-table'
 import type { CommonStatus } from '@panova/framework/enums'
 import type { I18nFn } from '@panova/framework/locales'
-import type { SysUserRow } from '@panova/framework/service/api'
+import type { PlatformUserRow } from '../api'
 import { BuildingComplex, KeyRound, LockKeyhole, Pencil, ShieldCheck, Trash } from '@lucide/vue'
 import { createStatusToggleActions } from '@panova/framework/components/data-table'
 import { useAuthStore } from '@panova/framework/stores/auth'
@@ -9,19 +9,19 @@ import { useAuthStore } from '@panova/framework/stores/auth'
 /** 平台用户行操作的回调 */
 export interface UserRowActionOptions {
   /** 打开用户编辑表单 */
-  onEdit: (row: SysUserRow) => void | Promise<void>
+  onEdit: (row: PlatformUserRow) => void | Promise<void>
   /** 打开平台角色分配抽屉 */
-  onAssignRoles: (row: SysUserRow) => void | Promise<void>
+  onAssignRoles: (row: PlatformUserRow) => void | Promise<void>
   /** 打开重置密码确认弹窗 */
-  onResetPassword: (row: SysUserRow) => void | Promise<void>
+  onResetPassword: (row: PlatformUserRow) => void | Promise<void>
   /** 查看登录失败次数与锁定状态，并解除锁定 */
-  onLoginLock: (row: SysUserRow) => void | Promise<void>
+  onLoginLock: (row: PlatformUserRow) => void | Promise<void>
   /** 打开删除确认弹窗 */
-  onDelete: (row: SysUserRow) => void | Promise<void>
+  onDelete: (row: PlatformUserRow) => void | Promise<void>
   /** 查看用户所属租户 */
-  onViewTenants: (row: SysUserRow) => void | Promise<void>
+  onViewTenants: (row: PlatformUserRow) => void | Promise<void>
   /** 打开状态切换确认，next 为目标状态 */
-  onStatusChange: (row: SysUserRow, next: CommonStatus) => void
+  onStatusChange: (row: PlatformUserRow, next: CommonStatus) => void
 }
 
 /**
@@ -34,7 +34,7 @@ export interface UserRowActionOptions {
 export function createUserRowActions(
   t: I18nFn,
   options: UserRowActionOptions,
-): DataTableRowAction<SysUserRow>[] {
+): DataTableRowAction<PlatformUserRow>[] {
   const authStore = useAuthStore()
 
   return [
@@ -55,7 +55,7 @@ export function createUserRowActions(
       disabled: row => authStore.isAdminAccount(row.account) && !authStore.isCurrentAdmin && t('dataTable.disabledReason.builtinAdminSelf'),
       onClick: row => options.onEdit(row),
     },
-    ...createStatusToggleActions<SysUserRow>({
+    ...createStatusToggleActions<PlatformUserRow>({
       t,
       onChange: options.onStatusChange,
       hidden: () => !authStore.hasPerm('sys:user:status'),

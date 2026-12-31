@@ -8,6 +8,7 @@ import { ActionIconButton } from '@panova/ui/components/ui-ext/action-icon-butto
 import { Popover, PopoverContent, PopoverTrigger } from '@panova/ui/components/ui/popover'
 import { useViewport } from '@panova/utils/composables/useViewport'
 import { createReusableTemplate } from '@vueuse/core'
+import { useI18n } from 'vue-i18n'
 import { provideTableFilterContext } from '../composables/useTableFilterContext'
 import FilterModeSwitch from './FilterModeSwitch.vue'
 import FilterViewMenu from './FilterViewMenu.vue'
@@ -20,6 +21,8 @@ const props = defineProps<{
   /** 当前表格的筛选状态 */
   ctx: TableFilterContext
 }>()
+
+const { t } = useI18n()
 
 /** 筛选视图类型字典 */
 const viewTypeDict = useDict(DICT_TYPE.FILTER_VIEW_TYPE)
@@ -47,7 +50,7 @@ const [DefineFilterTools, ReuseFilterTools] = createReusableTemplate()
     <PopoverTrigger as-child>
       <ActionIconButton
         :data-tour="TOUR_ANCHOR.TABLE_FILTER_TOOLS"
-        :label="viewTypeDict.label(props.ctx.mode.value)"
+        :label="viewTypeDict.label(props.ctx.mode.value, t(`advancedFilter.modeLabel.${props.ctx.mode.value}`))"
         :tight="false"
         variant="outline"
         :aria-pressed="props.ctx.mode.value === FILTER_VIEW_TYPE.ADVANCED"

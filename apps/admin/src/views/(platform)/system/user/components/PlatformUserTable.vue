@@ -14,7 +14,6 @@ import {
   DataTableToolbar,
 } from '@panova/framework/components/data-table'
 import { useAuthStore } from '@panova/framework/stores/auth'
-import { ResponsiveTabs } from '@panova/ui/components/ui-ext/responsive-tabs'
 import { Button } from '@panova/ui/components/ui/button'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -96,13 +95,6 @@ const loading = computed(() => table.value.loading.value)
               <Plus class="size-4" />
               {{ t('common.create') }}
             </Button>
-            <ResponsiveTabs
-              :model-value="props.ctx.scope.tab.value"
-              :options="props.ctx.scope.options.value"
-              :label="t('page.system.user.scope')"
-              dropdown-class="w-28"
-              @update:model-value="props.ctx.scope.change"
-            />
           </div>
         </template>
       </DataTableToolbar>

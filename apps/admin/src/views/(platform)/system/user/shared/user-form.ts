@@ -1,11 +1,10 @@
 import type {
   PlatformUserCreateParams,
-  SysUserRow,
   UserUpdateParams,
 } from '@panova/framework/service/api'
+import type { PlatformUserRow } from '../api'
 import { COMMON_STATUS, USER_GENDER } from '@panova/framework/enums'
 import { commonStatusField } from '@panova/framework/lib/form'
-import { withVersion } from '@panova/framework/lib/version'
 import { pick } from 'es-toolkit'
 import { z } from 'zod'
 
@@ -54,7 +53,7 @@ export function createDefaultPlatformUserForm(): PlatformUserFormValues {
  * @param row 待编辑的用户行
  * @returns 回显用的表单值，角色由专用流程维护、这里恒为空
  */
-export function pickPlatformUserForm(row: SysUserRow): PlatformUserFormValues {
+export function pickPlatformUserForm(row: PlatformUserRow): PlatformUserFormValues {
   return {
     ...defaultPlatformUserForm,
     ...pick(row, [
@@ -103,11 +102,12 @@ export function buildPlatformUserCreateParams(
  * @returns 用户资料更新接口的请求参数
  */
 export function buildPlatformUserUpdateParams(
-  row: SysUserRow,
+  row: PlatformUserRow,
   value: PlatformUserFormValues,
 ): UserUpdateParams {
   return {
-    ...withVersion(row),
+    id: row.id,
+    version: row.version!,
     nickname: value.nickname,
     realName: value.realName,
     email: value.email,

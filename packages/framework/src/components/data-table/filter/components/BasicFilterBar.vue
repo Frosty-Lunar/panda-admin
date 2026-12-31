@@ -15,7 +15,7 @@ import { useI18n } from 'vue-i18n'
 import { createBooleanFilterOptions, parseBooleanOption } from '../boolean-options'
 import { injectTableFilterContext } from '../composables/useTableFilterContext'
 import { FILTER_TEXT_MAX_LENGTH } from '../constants'
-import { basicFilterFieldSpanClass } from '../filter-field-layout'
+import { basicFilterFieldWidthClass } from '../filter-field-layout'
 import { operatorUsesMultipleValues } from '../operators'
 import { getFilterValueControl, readFilterRange } from '../value-control'
 import AdvancedFilterValue from './AdvancedFilterValue.vue'
@@ -239,7 +239,9 @@ function handleSelectChange(field: TableFilterFieldResult, value: Nullable<strin
     :label="field.label"
     :class="cn(
       'group/quick-filter relative overflow-visible',
-      basicFilterFieldSpanClass(field),
+      isDateRangeField(field) && hasCurrentRange(field)
+        ? 'h-auto min-h-control w-fit max-w-full'
+        : basicFilterFieldWidthClass(field),
       !field.basicBarPinned && !field.queryRequired && 'any-pointer-coarse:h-auto',
     )"
   >

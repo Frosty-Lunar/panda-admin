@@ -73,10 +73,10 @@ function confirmSwitchMode() {
     >
       <TabsList class="tabs-list-compact max-w-full">
         <TabsTrigger :value="FILTER_VIEW_TYPE.BASIC" class="tabs-trigger-compact">
-          {{ viewTypeDict.label(FILTER_VIEW_TYPE.BASIC) }}
+          {{ viewTypeDict.label(FILTER_VIEW_TYPE.BASIC, t('advancedFilter.modeLabel.BASIC')) }}
         </TabsTrigger>
         <TabsTrigger :value="FILTER_VIEW_TYPE.ADVANCED" class="tabs-trigger-compact">
-          {{ viewTypeDict.label(FILTER_VIEW_TYPE.ADVANCED) }}
+          {{ viewTypeDict.label(FILTER_VIEW_TYPE.ADVANCED, t('advancedFilter.modeLabel.ADVANCED')) }}
         </TabsTrigger>
       </TabsList>
     </Tabs>

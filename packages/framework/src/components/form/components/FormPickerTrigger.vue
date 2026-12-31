@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<{
   empty?: boolean
   /** default 独立描边；group 嵌进 InputGroup，不再画第二层盒子 */
   variant?: 'default' | 'group'
+  /** 允许长值换行显示，而不是截断为省略号 */
+  wrapLabel?: boolean
   /** 禁止打开弹层 */
   disabled?: boolean
 }>(), {
@@ -35,14 +37,17 @@ const groupLabel = useInputGroupLabel()
     type="button"
     :variant="props.variant === 'group' ? 'ghost' : 'outline'"
     :disabled="props.disabled"
-    :class="props.variant === 'group'
-      ? 'input-group-picker-trigger'
-      : 'h-control w-full min-w-0 justify-start px-tight text-left font-normal'"
+    :class="cn(
+      props.variant === 'group'
+        ? 'input-group-picker-trigger'
+        : 'h-control w-full min-w-0 justify-start px-tight text-left font-normal',
+      props.wrapLabel && 'h-auto! min-h-control',
+    )"
   >
     <!-- 文字放在首个子元素里，ClearableControl 靠它给清除按钮留出位置 -->
     <span :class="cn('row w-full min-w-0 gap-tight', props.variant === 'group' && 'px-tight')">
       <CalendarIcon v-if="props.variant === 'default'" class="size-4 shrink-0" aria-hidden="true" />
-      <span class="min-w-0 flex-1 truncate">{{ props.label }}</span>
+      <span :class="cn('min-w-0 flex-1', props.wrapLabel ? 'py-1 wrap-break-word whitespace-normal' : 'truncate')">{{ props.label }}</span>
     </span>
   </Button>
 </template>

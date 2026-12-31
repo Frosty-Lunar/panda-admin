@@ -9,7 +9,7 @@ import UserRoleAssignSheet from './components/UserRoleAssignSheet.vue'
 import UserTenantsSheet from './components/UserTenantsSheet.vue'
 import { useUserPage } from './composables/useUserPage'
 
-// 平台用户管理页：管理全部账号，可按用户范围只看平台用户或非平台用户
+// 平台用户管理页：管理全部账号
 defineOptions({ name: 'PlatformSystemUser' })
 
 const { t } = useI18n()

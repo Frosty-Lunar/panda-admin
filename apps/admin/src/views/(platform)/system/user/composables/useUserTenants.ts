@@ -1,4 +1,5 @@
-import type { PlatformUserTenantResult, SysUserRow } from '@panova/framework/service/api'
+import type { PlatformUserTenantResult } from '@panova/framework/service/api'
+import type { PlatformUserRow } from '../api'
 import { fetchPlatformUserTenants } from '@panova/framework/service/api'
 import { toastRequestError } from '@panova/framework/service/request-toast'
 import { useBoolean } from '@panova/utils/composables/useBoolean'
@@ -18,7 +19,7 @@ export function useUserTenants() {
   const { loading, run, invalidate } = useRaceGuard()
 
   /** 当前查看所属租户的用户 */
-  const row = shallowRef<Nullable<SysUserRow>>(null)
+  const row = shallowRef<Nullable<PlatformUserRow>>(null)
 
   /** 该用户拥有的租户列表 */
   const tenants = shallowRef<PlatformUserTenantResult[]>([])
@@ -29,7 +30,7 @@ export function useUserTenants() {
    *
    * @param target 要查看的用户行
    */
-  async function handleOpenSheet(target: SysUserRow) {
+  async function handleOpenSheet(target: PlatformUserRow) {
     row.value = target
     tenants.value = []
     showSheet()

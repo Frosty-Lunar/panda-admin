@@ -89,7 +89,7 @@ function handleOverwrite(close: () => void) {
  * @param viewType 个人视图保存的筛选模式
  */
 function viewTypeLabel(viewType: FilterViewType) {
-  return viewTypeDict.label(viewType)
+  return viewTypeDict.label(viewType, t(`advancedFilter.modeLabel.${viewType}`))
 }
 </script>
 

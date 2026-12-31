@@ -1,7 +1,7 @@
 import type { DataTableColumn } from '@panova/framework/components/data-table'
 import type { UseDictReturn } from '@panova/framework/composables/useDict'
 import type { I18nFn } from '@panova/framework/locales'
-import type { SysUserRow } from '@panova/framework/service/api'
+import type { PlatformUserRow } from '../api'
 import { actionsColumn, createdAtColumn } from '@panova/framework/components/data-table'
 import { formatDisplayDateTime } from '@panova/framework/lib/dayjs'
 import { renderDictBadge } from '@panova/framework/lib/dict'
@@ -14,7 +14,7 @@ import { h } from 'vue'
  * @param t 当前语言的翻译函数
  * @param statusDict 启停状态字典
  */
-export function createUserColumns(t: I18nFn, statusDict: UseDictReturn): DataTableColumn<SysUserRow>[] {
+export function createUserColumns(t: I18nFn, statusDict: UseDictReturn): DataTableColumn<PlatformUserRow>[] {
   return [
     {
       header: t('fields.account'),

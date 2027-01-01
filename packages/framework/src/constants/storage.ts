@@ -16,6 +16,7 @@ export interface StorageContract {
   impersonation_admin_token: Nullable<string>
   impersonation_admin_refresh_token: Nullable<string>
   remembered_refresh_token: Nullable<string>
+  auth_device_id: Nullable<string>
   export_preferred_formats: Record<string, FileFormat>
 }
 
@@ -95,6 +96,8 @@ export const STORAGE_KEY = Object.freeze({
   MULTI_TAB: defineStorageKey('multi_tab', null),
   /** 勾选“记住我”后保存在 localStorage 的刷新令牌，不参与跨标签同步 */
   REMEMBERED_REFRESH_TOKEN: defineStorageKey('remembered_refresh_token', null),
+  /** 与同源标签页共用、独立于登录状态的浏览器设备标识。 */
+  AUTH_DEVICE_ID: defineStorageKey('auth_device_id', null),
   /** 快速导出弹层记录每个业务模板上次选用的格式，保存在 localStorage */
   EXPORT_PREFERRED_FORMATS: defineStorageKey('export_preferred_formats', {}),
   ...SYNCED_AUTH_SESSION_KEY,

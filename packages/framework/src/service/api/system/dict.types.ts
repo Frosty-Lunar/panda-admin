@@ -2,7 +2,7 @@ import type { CommonStatus } from '@panova/framework/enums'
 import type { BaseVO, PageParams, StatusSearchValue } from '@panova/framework/service/types'
 
 /** 字典接口返回的数据，字段与后端 `SysDictVO` 一一对应 */
-export type SysDictResult = BaseVO & {
+export type SysDictResult = Omit<BaseVO, 'version'> & {
   /** 字典名称 */
   name: string
   /** 字典编码（全局唯一，内置字典不可修改） */
@@ -27,7 +27,6 @@ export type SysDictCreateParams =
 /** 字典更新参数（内置字典禁止修改 `code`） */
 export type SysDictUpdateParams =
   Pick<SysDictResult, 'id' | 'name'>
-  & { version: number }
   & Partial<Pick<SysDictResult, 'code' | 'description' | 'sort' | 'status' | 'builtin'>>
 
 /** 字典搜索参数 */
@@ -39,7 +38,7 @@ export type SysDictSearchParams =
 export type SysDictPageParams = SysDictSearchParams & PageParams
 
 /** 字典项接口返回的数据，字段与后端 `SysDictItemVO` 一一对应 */
-export type SysDictEntryResult = BaseVO & {
+export type SysDictEntryResult = Omit<BaseVO, 'version'> & {
   /** 所属字典 ID */
   dictId: string
   /** 所属字典编码，由后端一并返回，前端可以直接展示 */
@@ -79,7 +78,6 @@ export type SysDictItemCreateParams =
 /** 字典项更新参数 */
 export type SysDictItemUpdateParams =
   Pick<SysDictEntryResult, 'id' | 'label' | 'value'>
-  & { version: number }
   & Partial<Pick<SysDictEntryResult, 'description' | 'extra' | 'sort' | 'status' | 'builtin'>>
 
 /** 字典项搜索参数 */

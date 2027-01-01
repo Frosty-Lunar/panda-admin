@@ -11,7 +11,6 @@ import {
   toDictExtraEntries,
 } from '@panova/framework/lib/dict'
 import { commonStatusField } from '@panova/framework/lib/form'
-import { withVersion } from '@panova/framework/lib/version'
 import { getKeys } from '@panova/utils/object'
 import { pick } from 'es-toolkit'
 import { z } from 'zod'
@@ -110,16 +109,16 @@ export function buildDictItemCreateParams(
 /**
  * 生成编辑字典项接口参数
  *
- * @param row 编辑前的字典项行，提供 id 与乐观锁 version
+ * @param id 当前编辑的字典项 ID
  * @param value 表单提交值
- * @returns 编辑字典项接口入参，含 id 与 version
+ * @returns 编辑字典项接口入参
  */
 export function buildDictItemUpdateParams(
-  row: SysDictEntryResult,
+  id: string,
   value: DictItemFormValues,
 ): SysDictItemUpdateParams {
   return {
-    ...withVersion(row),
+    id,
     label: value.label,
     value: value.value,
     sort: value.sort,

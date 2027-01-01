@@ -229,8 +229,18 @@ export interface TenantSwitchOptionResult extends TenantOption {
   current?: boolean
 }
 
-/** 刷新后返回的新登录凭证 */
-export type RefreshTokenResult = Pick<AuthTokenResult, 'accessToken' | 'refreshToken'>
+/** 管理端账号密码登录参数，设备标识由传输层补充。 */
+export interface SystemLoginParams {
+  username: string
+  password: string
+}
+
+/** 管理端登录和刷新返回的凭证；后端 Long 以字符串序列化。 */
+export interface SystemTokenResult {
+  accessToken: string
+  refreshToken: string
+  expiresTime: string
+}
 
 /** 当前用户的简要角色信息，对应 `/sys/user/me/context` 返回的 `roles` */
 export interface AuthRoleSummary {

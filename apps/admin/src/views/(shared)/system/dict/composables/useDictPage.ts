@@ -70,12 +70,12 @@ export function useDictPage(options: UseDictPageOptions) {
   // 字典的新增/编辑抽屉，提交成功后刷新字典目录与全局缓存
   const dictForm = useFormAction<SysDictResult, DictFormValues>({
     create: value => fetchDictCreate(buildDictCreateParams(value)),
-    update: (row, value) => fetchDictUpdate(buildDictUpdateParams(row, value)),
+    update: (row, value) => fetchDictUpdate(buildDictUpdateParams(row.id, value)),
     onSuccess: syncAfterDictMutation,
   })
 
   /**
-   * 编辑前重新读取字典详情，提交时带上最新版本号
+   * 编辑前读取最新的字典详情
    *
    * @param row 要编辑的字典
    */
@@ -139,7 +139,7 @@ export function useDictPage(options: UseDictPageOptions) {
 
       return fetchDictItemCreate(buildDictItemCreateParams(dictId, value))
     },
-    update: (row, value) => fetchDictItemUpdate(buildDictItemUpdateParams(row, value)),
+    update: (row, value) => fetchDictItemUpdate(buildDictItemUpdateParams(row.id, value)),
     onSuccess: async () => {
       await itemsTable.refresh()
       void dictStore.refresh()
@@ -147,7 +147,7 @@ export function useDictPage(options: UseDictPageOptions) {
   })
 
   /**
-   * 编辑前重新读取字典项详情，提交时带上最新版本号
+   * 编辑前读取最新的字典项详情
    *
    * @param row 要编辑的字典项
    */

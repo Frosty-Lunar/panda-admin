@@ -5,14 +5,19 @@ import { isAxiosError, isCancel } from 'axios'
 
 // 请求失败的错误模型：业务错误、按业务码分组、重试与是否提示的判断
 
+/** Panda 将失效访问令牌和无效刷新令牌统一返回为 401。 */
+export const PANDA_UNAUTHORIZED_CODE = 401
+
 /** access token 可通过后台刷新恢复的业务码 */
 export const REFRESHABLE_CODES = new Set<number>([
+  PANDA_UNAUTHORIZED_CODE,
   RESULT_CODE.ACCESS_TOKEN_EXPIRED,
   RESULT_CODE.ACCESS_TOKEN_INVALID,
 ])
 
 /** 无法刷新恢复，需要结束登录的业务码 */
 export const AUTH_TERMINAL_CODES = new Set<number>([
+  PANDA_UNAUTHORIZED_CODE,
   RESULT_CODE.UNAUTHORIZED,
   RESULT_CODE.SESSION_NOT_FOUND,
   RESULT_CODE.ACCESS_TOKEN_FORMAT_INVALID,
@@ -29,7 +34,7 @@ export const AUTH_TERMINAL_CODES = new Set<number>([
  * @returns 属于权限不足的错误码时返回 true
  */
 function isForbiddenCode(code: number) {
-  return code >= 40300 && code < 40400
+  return code === 403 || (code >= 40300 && code < 40400)
 }
 
 /**
@@ -127,7 +132,7 @@ function getBusinessFallbackMessage(code: number): string {
     return t('http.concurrentUpdate')
   }
 
-  if (code === RESULT_CODE.INTERNAL_ERROR) {
+  if (code === 500 || code === 503 || code === RESULT_CODE.INTERNAL_ERROR) {
     return t('http.serverError')
   }
 
@@ -159,7 +164,7 @@ export function createBizError(data?: ApiResult): BizError {
     ? message
     : getBusinessFallbackMessage(code), code, {
     // 只有服务器内部错误可以重试
-    retryable: code === RESULT_CODE.INTERNAL_ERROR,
+    retryable: code === 500 || code === 503 || code === RESULT_CODE.INTERNAL_ERROR,
   })
 }
 

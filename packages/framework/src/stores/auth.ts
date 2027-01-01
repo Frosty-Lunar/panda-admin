@@ -25,11 +25,10 @@ import { t } from '@panova/framework/locales'
 import router, { syncPluginRoutes } from '@panova/framework/router'
 import { addAuthRoute, addAuthStaticPages, selectRouteNamespace } from '@panova/framework/router/auth-routing'
 import { getNamespace, matchNamespace } from '@panova/framework/router/namespaces'
+import { fetchPandaContext } from '@panova/framework/router/panda-access'
 import { getStaticMenu } from '@panova/framework/router/static-menu'
 import { mergeMenuGroups, transformRoutes } from '@panova/framework/router/transform'
 import {
-  fetchCurrentUserContext,
-  fetchDictItemAll,
   fetchImpersonationEnd,
   fetchLogin,
   fetchLogout,
@@ -43,7 +42,6 @@ import { registerSessionTerminationCallback } from '@panova/framework/service/re
 import { BizError } from '@panova/framework/service/request-error'
 import { registerRefreshedCredentialsCallback } from '@panova/framework/service/token-refresh'
 import { useAppStore } from '@panova/framework/stores/app'
-import { useDictStore } from '@panova/framework/stores/dict'
 import { useMenuStore } from '@panova/framework/stores/menu'
 import { useMultiTabStore } from '@panova/framework/stores/multi-tab'
 import { buildMultiTabAuthScope } from '@panova/framework/stores/multi-tab-scope'
@@ -52,7 +50,6 @@ import { setEnabledBackendPlugins } from '@panova/kit'
 import { loadMenuIcons } from '@panova/ui/lib/icons'
 import { toast } from '@panova/ui/lib/toast'
 import { useBoolean } from '@panova/utils/composables/useBoolean'
-import { sha256 } from '@panova/utils/crypto'
 import { formatIpRegion } from '@panova/utils/display'
 import { CanceledError, isCancel } from 'axios'
 import { defineStore } from 'pinia'
@@ -219,7 +216,11 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = computed(() => !!token.value)
 
   /** 当前登录身份对应的后台分区（平台后台或租户工作区） */
-  const activeNamespace = computed(() => matchNamespace(contextType.value))
+  const homePath = ref<string>()
+  const activeNamespace = computed(() => {
+    const namespace = matchNamespace(contextType.value)
+    return namespace && homePath.value ? { ...namespace, defaultPath: homePath.value } : namespace
+  })
 
   /** 当前是否处于租户工作区（而非平台后台）；供按入口分流的页面统一判断 */
   const isTenantWorkspace = computed(() => contextType.value === WORKSPACE_TYPE.TENANT)
@@ -356,36 +357,18 @@ export const useAuthStore = defineStore('auth', () => {
    */
   async function login(
     credential: LoginCredential,
-    verification: Pick<LoginParams, 'powPayload' | 'captchaToken'> = {},
+    _verification: Pick<LoginParams, 'powPayload' | 'captchaToken'> = {},
     rememberMe = false,
-    bindToken?: string,
-    loginDevice: LoginDevice = 'WEB',
+    _bindToken?: string,
+    _loginDevice: LoginDevice = 'WEB',
   ): Promise<LoginOutcome> {
     startLoginLoading()
     try {
-      // 1. 账号登录先对账号与密码去首尾空格并计算密码摘要，验证码登录同步去首尾空格；同时带上本次人机验证结果、“记住我”勾选和待绑定令牌
-      const account = credential.account.trim()
-
-      const secret: Pick<LoginParams, 'password' | 'code'> = credential.identityType === 'ACCOUNT'
-        ? {
-            password: await sha256(credential.password.trim()),
-          }
-        : {
-            code: credential.code.trim(),
-          }
-
-      const res = await fetchLogin({
-        identityType: credential.identityType,
-        account,
-        ...secret,
-        ...verification,
-        rememberMe,
-        bindToken,
-        loginDevice,
-      })
-
-      // 2. 取得正式凭证后替换身份，加载用户权限和菜单；多租户成员先返回候选
-      return await applyLoginResult(res, rememberMe)
+      if (credential.identityType !== 'ACCOUNT')
+        throw new BizError(t('http.responseInvalid'), 0)
+      const result = await fetchLogin({ username: credential.account.trim(), password: credential.password })
+      await establishFormalSession(result, rememberMe)
+      return { status: 'authenticated' }
     }
     finally {
       stopLoginLoading()
@@ -550,7 +533,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  /** 加载当前身份的上下文、权限、后端启用能力、菜单与路由，并同步系统设置和偏好；字典加载失败不阻止进入 */
+  /** 加载当前账号的资料、权限、菜单和路由。 */
   async function initAuth() {
     // 1. 同一访问令牌和任务编号下，复用尚未结束的初始化
     const tokenAtStart = token.value ?? ''
@@ -627,22 +610,8 @@ export const useAuthStore = defineStore('auth', () => {
       }
     }
 
-    // 1. 并行查询字典和用户上下文，只有普通字典错误可以忽略
-    // 字典接口从令牌识别租户，无需等待上下文返回；文字按 extra 和当前语言查找
-    const dictOptionsPromise = fetchDictItemAll().then(
-      options => options ?? {},
-      (error: unknown) => {
-        if (isCancel(error)) {
-          throw error
-        }
-        return null
-      },
-    )
-
-    void dictOptionsPromise.catch(() => undefined)
-
     const [context] = await Promise.all([
-      fetchCurrentUserContext(),
+      fetchPandaContext(),
       loadMenuIcons(),
     ])
 
@@ -677,18 +646,11 @@ export const useAuthStore = defineStore('auth', () => {
       throw new BizError(t('http.responseInvalid'), 0)
     }
     contextType.value = context.contextType
+    homePath.value = context.homePath
     workspace.value = context.workspace ?? null
 
     // 3. 按当前工作区转换菜单，替换动态路由并补充该身份可用的固定页面
     const namespace = selectRouteNamespace(matchedNamespace)
-
-    // 4. 等待字典结果，写入前再次确认身份；旧请求不得将当前身份标记为已初始化
-    const dictOptions = await dictOptionsPromise
-
-    ensureCurrent()
-    if (dictOptions != null) {
-      useDictStore().replace(dictOptions)
-    }
 
     // 菜单和插件能力来自同一次登录响应，路由登记完成后立即按最终结果清理旧页签
     setEnabledBackendPlugins([
@@ -729,6 +691,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** 重置会话并清空查询缓存，保留同一身份可恢复的标签快照 */
   function resetSession() {
+    homePath.value = undefined
     beginIdentityTransition()
     try {
       removeDynamicRoutes()
@@ -768,7 +731,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (token.value) {
       try {
-        await fetchLogout(refreshToken.value)
+        await fetchLogout()
       }
       catch {
         // 后端注销失败时仍要清理浏览器中的登录数据

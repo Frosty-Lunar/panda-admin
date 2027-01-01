@@ -31,7 +31,7 @@ export const rememberedRefreshToken = {
    * @param next 轮换后的刷新令牌
    */
   follow(previous: Nullable<string>, next: string) {
-    if (previous && storage.local.get(STORAGE_KEY.REMEMBERED_REFRESH_TOKEN) === previous) {
+    if (previous && previous !== next && storage.local.get(STORAGE_KEY.REMEMBERED_REFRESH_TOKEN) === previous) {
       storage.local.set(STORAGE_KEY.REMEMBERED_REFRESH_TOKEN, next)
     }
   },

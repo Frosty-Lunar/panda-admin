@@ -50,12 +50,8 @@ const loginSchema = computed(() =>
 /** 登录表单值、校验与提交处理 */
 const form = useForm({
   defaultValues: {
-    account: import.meta.env.DEV
-      ? 'admin'
-      : '',
-    password: import.meta.env.DEV
-      ? 'Admin@123456'
-      : '',
+    account: '',
+    password: '',
   },
   // 首次提交前不打扰输入，提交后再按字段实时校验
   validationLogic: revalidateLogic({ mode: 'submit', modeAfterSubmission: 'change' }),
@@ -66,7 +62,7 @@ const form = useForm({
     await props.onSubmit({
       identityType: IDENTITY_TYPE.ACCOUNT,
       account: value.account.trim(),
-      password: value.password.trim(),
+      password: value.password,
     })
   },
 })

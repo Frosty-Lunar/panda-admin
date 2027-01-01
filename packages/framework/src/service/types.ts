@@ -1,6 +1,6 @@
 import type { CommonStatus } from '@panova/framework/enums'
 
-/** 后端统一响应结构 */
+/** Panda 后端统一响应结构；code 为 0 表示成功。 */
 export interface ApiResult<T = unknown> {
   /** 业务状态码 */
   code: number
@@ -8,8 +8,6 @@ export interface ApiResult<T = unknown> {
   data: T
   /** 响应消息 */
   message: string
-  /** 请求是否成功 */
-  success: boolean
 }
 
 /** 分页响应结构（和后端 `RPage` 字段一一对应） */

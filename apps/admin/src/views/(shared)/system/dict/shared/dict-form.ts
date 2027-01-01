@@ -1,7 +1,6 @@
 import type { SysDictCreateParams, SysDictResult, SysDictUpdateParams } from '@panova/framework/service/api'
 import { COMMON_STATUS } from '@panova/framework/enums'
 import { commonStatusField } from '@panova/framework/lib/form'
-import { withVersion } from '@panova/framework/lib/version'
 import { getKeys } from '@panova/utils/object'
 import { pick } from 'es-toolkit'
 import { z } from 'zod'
@@ -78,13 +77,13 @@ export function buildDictCreateParams(value: DictFormValues): SysDictCreateParam
 /**
  * 生成编辑字典接口参数；code 不允许改，编辑时不提交该字段
  *
- * @param row 编辑前的字典行，提供 id 与乐观锁 version
+ * @param id 当前编辑的字典 ID
  * @param value 表单提交值
- * @returns 编辑字典接口入参，含 id 与 version
+ * @returns 编辑字典接口入参
  */
-export function buildDictUpdateParams(row: SysDictResult, value: DictFormValues): SysDictUpdateParams {
+export function buildDictUpdateParams(id: string, value: DictFormValues): SysDictUpdateParams {
   return {
-    ...withVersion(row),
+    id,
     name: value.name,
     ...(value.sort === null
       ? {}

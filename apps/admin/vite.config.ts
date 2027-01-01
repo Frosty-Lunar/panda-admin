@@ -9,7 +9,6 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite'
 import { createFileViewerVitePlugins } from '../../packages/file-viewer/src/vite.ts'
 import { createPageGroups, createSharedSourceGroups } from '../../scripts/code-splitting.ts'
-import { enumSyncPlugin } from '../../scripts/enum-sync/index.mjs'
 import { createPackageSubpathPlugin } from '../../scripts/plugin-build/package-subpath-vite-plugin.ts'
 import pkg from './package.json' with { type: 'json' }
 
@@ -114,8 +113,6 @@ export default defineConfig(({ mode }) => {
           }
         },
       },
-      // 开发时从本地后端同步框架和各插件的 `enums/generated/`，构建时不运行
-      enumSyncPlugin(),
     ],
 
     // `vue-i18n` 使用完整功能，关闭 Options API 兼容模式与生产环境调试工具
@@ -221,7 +218,7 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
       port: 3200,
       open: false,
-      // Panova API 按配置去掉 `/api` 前缀；调度协议由后端直接提供
+      // 去掉前端 `/api` 前缀，保留 Panda 后端的 `/system` 等实际接口路径。
       proxy: baseUrl
         ? {
             [baseApi]: {

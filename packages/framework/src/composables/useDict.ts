@@ -2,12 +2,13 @@ import type { DictExtraRecord, DictValue } from '@panova/framework/lib/dict'
 import type { DictOption } from '@panova/framework/service/api'
 import type { SelectOption } from '@panova/ui/components/ui-ext/select'
 import type { ToneStyle } from '@panova/ui/lib/tone'
+import type { MaybeRefOrGetter } from 'vue'
 import { DICT_LOCALE_KEYS, parseDictExtra, readDictExtraText } from '@panova/framework/lib/dict'
 import { useDictStore } from '@panova/framework/stores/dict'
 import { getToneStyle } from '@panova/ui/lib/tone'
 import { EMPTY_VALUE_PLACEHOLDER } from '@panova/utils/display'
 import { isPresent } from '@panova/utils/value'
-import { computed } from 'vue'
+import { computed, toValue } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /** 按当前语言解析好的字典项，extra 只解析一次，名称、说明和颜色都从这里取 */
@@ -38,9 +39,10 @@ function toSelectOption(entry: DictEntry): SelectOption {
  * 名称和说明按当前界面语言取，切换语言后自动更新；选项顺序就是字典项的排序
  *
  * @param code 字典编码；只用 optionsOf 读取运行时才确定的字典时可以不传
+ * @param source 页面单独加载的字典项，省略时读取全站字典缓存
  * @returns 下拉选项与按值取值的方法
  */
-export function useDict(code = '') {
+export function useDict(code = '', source?: MaybeRefOrGetter<DictOption[] | undefined>) {
   /** 全站字典缓存，登录后按当前身份加载 */
   const dictStore = useDictStore()
 
@@ -69,7 +71,7 @@ export function useDict(code = '') {
   }
 
   /** 当前字典的全部字典项，按字典项排序 */
-  const entries = computed(() => dictStore.getByCode(code).map(toEntry))
+  const entries = computed(() => (source === undefined ? dictStore.getByCode(code) : toValue(source) ?? []).map(toEntry))
 
   /** 按值索引的字典项，按值取名称和颜色时直接查表 */
   const entryMap = computed(() => new Map(entries.value.map(entry => [entry.value, entry])))

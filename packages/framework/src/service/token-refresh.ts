@@ -1,8 +1,8 @@
-import type { RefreshTokenResult } from './api/system/auth.types'
+import type { SystemTokenResult } from './api/system/auth.types'
 import type { ApiResult } from './types'
 import { appEnv } from '@panova/framework/config/env'
 import { STORAGE_KEY } from '@panova/framework/constants'
-import { RESULT_CODE } from '@panova/framework/enums'
+import { getAuthDeviceId } from '@panova/framework/lib/auth-device'
 import { authSessionStorage } from '@panova/framework/lib/auth-session-storage'
 import { rememberedRefreshToken } from '@panova/framework/lib/remembered-session'
 import i18n, { t } from '@panova/framework/locales'
@@ -13,6 +13,7 @@ import {
   BizError,
   createBizError,
   isRetryableRequestError,
+  PANDA_UNAUTHORIZED_CODE,
   toBizError,
 } from './request-error'
 
@@ -22,13 +23,10 @@ import {
 const REFRESH_TIMEOUT_MS = 15_000
 
 /** 刷新登录凭证的接口路径，避免该接口返回 401 后再次触发自身 */
-export const REFRESH_TOKEN_PATH = '/sys/auth/refresh-token'
+export const REFRESH_TOKEN_PATH = '/system/auth/refresh'
 
 /** 同源标签页共用的刷新锁名称，按部署存储前缀隔离 */
 const REFRESH_LOCK_NAME = `${STORAGE_KEY.TOKEN.name}:refresh`
-
-/** 旧刷新令牌被拒后，等待其他标签页广播新凭证的最长毫秒数 */
-const ROTATION_SYNC_TIMEOUT_MS = 1500
 
 /** 用记住的刷新令牌恢复会话前，等待已登录标签页回应握手的最长毫秒数 */
 const PEER_SESSION_WAIT_MS = 300
@@ -58,17 +56,29 @@ export function registerRefreshedCredentialsCallback(callback: RefreshedCredenti
  * 用未配置鉴权拦截器的 Axios 调用刷新接口，避免刷新接口失败后再次触发自身
  *
  * @param refreshToken 提交的刷新令牌
- * @returns 刷新接口的原始响应
+ * @returns 校验后的新访问令牌和刷新令牌
  */
-function postRefreshRequest(refreshToken: string) {
-  return axios.post<ApiResult<RefreshTokenResult>>(
-    `${appEnv.VITE_APP_BASE_API}${REFRESH_TOKEN_PATH}`,
-    { refreshToken },
+async function postRefreshRequest(refreshToken: string): Promise<SystemTokenResult> {
+  const { data } = await axios.post<ApiResult<SystemTokenResult>>(
+    REFRESH_TOKEN_PATH,
     {
+      refreshToken,
+      deviceId: getAuthDeviceId(),
+    },
+    {
+      baseURL: appEnv.VITE_APP_BASE_API,
       timeout: REFRESH_TIMEOUT_MS,
       headers: { 'Accept-Language': i18n.global.locale.value },
     },
   )
+
+  if (data?.code !== 0) {
+    throw createBizError(data)
+  }
+  if (!data.data?.accessToken || !data.data.refreshToken) {
+    throw new BizError(t('http.responseInvalid'), data.code)
+  }
+  return data.data
 }
 
 /**
@@ -82,11 +92,9 @@ async function postRefreshToken(revision: number, refreshToken: string): Promise
   // 1. 固定当前凭证，用未配置鉴权拦截器的 Axios 发送刷新请求
   const accessToken = authSessionStorage.get(STORAGE_KEY.TOKEN)
 
-  let data: ApiResult<RefreshTokenResult>
+  let credentials: SystemTokenResult
   try {
-    const res = await postRefreshRequest(refreshToken)
-
-    data = res.data
+    credentials = await postRefreshRequest(refreshToken)
     ensureCurrentAuthRequestRevision(revision)
   }
   catch (error) {
@@ -101,79 +109,18 @@ async function postRefreshToken(revision: number, refreshToken: string): Promise
     throw bizError
   }
 
-  // 2. 检查业务结果和必要凭证，失败响应不写入本地存储
-  if (!data.success) {
-    throw createBizError(data)
-  }
-
-  if (!data.data?.accessToken) {
-    throw new BizError(t('http.responseInvalid'), data.code ?? 0)
-  }
-
-  // 3. 确认当前凭证仍属于本次刷新，再成对更新并通知认证状态；已记住的会话同步更新 localStorage
+  // 2. 确认当前凭证仍属于本次刷新，再成对更新并通知认证状态；已记住的会话同步更新 localStorage
   if (
     authSessionStorage.get(STORAGE_KEY.TOKEN) !== accessToken
     || authSessionStorage.get(STORAGE_KEY.REFRESH_TOKEN) !== refreshToken
   ) {
     throw new CanceledError()
   }
-  rememberedRefreshToken.follow(refreshToken, data.data.refreshToken)
-  authSessionStorage.set(STORAGE_KEY.TOKEN, data.data.accessToken)
-  authSessionStorage.set(STORAGE_KEY.REFRESH_TOKEN, data.data.refreshToken)
-  refreshedCredentialsCallback?.(data.data.accessToken, data.data.refreshToken)
-  return data.data.accessToken
-}
-
-/**
- * 读取其他标签页已经换好的凭证：刷新令牌已不是本页持有的旧值时，直接使用新的访问令牌
- *
- * @param staleRefreshToken 本页准备提交的旧刷新令牌
- * @returns 新的 access token；凭证没有变化时返回 null
- */
-function readRotatedAccessToken(staleRefreshToken: string): Nullable<string> {
-  const refreshToken = authSessionStorage.get(STORAGE_KEY.REFRESH_TOKEN)
-
-  const accessToken = authSessionStorage.get(STORAGE_KEY.TOKEN)
-
-  return refreshToken && refreshToken !== staleRefreshToken && accessToken
-    ? accessToken
-    : null
-}
-
-/**
- * 等待其他标签页广播新的刷新令牌，超时返回 false
- * 刷新令牌按访问令牌之后写入，收到新刷新令牌时访问令牌也已更新
- *
- * @param staleRefreshToken 已被服务端拒绝的旧刷新令牌
- * @returns 期限内收到新凭证时为 true
- */
-function waitForRotatedCredentials(staleRefreshToken: string): Promise<boolean> {
-  return new Promise<boolean>((complete) => {
-    // 1. 广播已经到达时直接完成，不重复等待
-    if (readRotatedAccessToken(staleRefreshToken)) {
-      complete(true)
-      return
-    }
-
-    // 2. 订阅凭证变化并设置等待上限，任一条件满足即结束
-    const timer = setTimeout(finish, ROTATION_SYNC_TIMEOUT_MS, false)
-
-    const unsubscribe = authSessionStorage.subscribe(() => {
-      if (readRotatedAccessToken(staleRefreshToken)) {
-        finish(true)
-      }
-    })
-
-    /**
-     * 结束等待并清理订阅和定时器
-     * @param rotated 是否已收到新凭证
-     */
-    function finish(rotated: boolean) {
-      clearTimeout(timer)
-      unsubscribe()
-      complete(rotated)
-    }
-  })
+  rememberedRefreshToken.follow(refreshToken, credentials.refreshToken)
+  authSessionStorage.set(STORAGE_KEY.TOKEN, credentials.accessToken)
+  authSessionStorage.set(STORAGE_KEY.REFRESH_TOKEN, credentials.refreshToken)
+  refreshedCredentialsCallback?.(credentials.accessToken, credentials.refreshToken)
+  return credentials.accessToken
 }
 
 /**
@@ -182,16 +129,15 @@ function waitForRotatedCredentials(staleRefreshToken: string): Promise<boolean> 
  * @param task 取得锁后执行的刷新流程
  * @returns 刷新流程的结果
  */
-function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
   if (typeof navigator === 'undefined' || !('locks' in navigator)) {
     return task()
   }
-  return navigator.locks.request(REFRESH_LOCK_NAME, task)
+  return await navigator.locks.request(REFRESH_LOCK_NAME, task)
 }
 
 /**
- * 串行刷新跨标签页共用的凭证，优先采用其他标签页已更新的结果
- * 并发轮换被拒时等待广播，身份版本变化后丢弃本次结果
+ * 同一会话的刷新令牌保持不变；等锁期间如果其他标签页已更新访问令牌，则直接复用
  *
  * @param revision 刷新请求发起时的登录状态版本号
  * @returns 新的 access token
@@ -199,43 +145,23 @@ function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
 async function requestNewToken(revision: number): Promise<string> {
   ensureCurrentAuthRequestRevision(revision)
 
-  // 进锁前记录本页持有的旧刷新令牌，进锁后用于比对其他标签页是否已轮换
-  const staleRefreshToken = authSessionStorage.get(STORAGE_KEY.REFRESH_TOKEN)
+  const refreshToken = authSessionStorage.get(STORAGE_KEY.REFRESH_TOKEN)
 
-  if (!staleRefreshToken) {
-    throw new BizError(t('auth.sessionExpired'), RESULT_CODE.REFRESH_TOKEN_INVALID)
+  const accessToken = authSessionStorage.get(STORAGE_KEY.TOKEN)
+
+  if (!refreshToken) {
+    throw new BizError(t('auth.sessionExpired'), PANDA_UNAUTHORIZED_CODE)
   }
 
-  return withRefreshLock(async () => {
-    // 1. 等锁期间其他标签页已经刷新，直接复用新凭证
+  return withRefreshLock(() => {
     ensureCurrentAuthRequestRevision(revision)
 
-    const rotated = readRotatedAccessToken(staleRefreshToken)
+    const current = authSessionStorage.get(STORAGE_KEY.TOKEN)
 
-    if (rotated) {
-      return rotated
+    if (current && current !== accessToken && authSessionStorage.get(STORAGE_KEY.REFRESH_TOKEN) === refreshToken) {
+      return Promise.resolve(current)
     }
-
-    // 2. 由本页提交刷新；旧令牌被拒时等待其他标签页的广播，收到新凭证就继续使用
-    try {
-      return await postRefreshToken(revision, staleRefreshToken)
-    }
-    catch (error) {
-      if (
-        error instanceof BizError
-        && error.code === RESULT_CODE.REFRESH_TOKEN_INVALID
-        && await waitForRotatedCredentials(staleRefreshToken)
-      ) {
-        ensureCurrentAuthRequestRevision(revision)
-
-        const token = readRotatedAccessToken(staleRefreshToken)
-
-        if (token) {
-          return token
-        }
-      }
-      throw error
-    }
+    return postRefreshToken(revision, refreshToken)
   })
 }
 
@@ -299,14 +225,9 @@ export async function restoreRememberedSession(): Promise<boolean> {
     }
 
     // 4. 换取新凭证；会话已失效或已被吊销，且记录仍是提交的令牌时才清除，其他标签页刚记住的新登录不受影响
-    let credentials: RefreshTokenResult
+    let credentials: SystemTokenResult
     try {
-      const { data } = await postRefreshRequest(remembered)
-
-      if (!data.success || !data.data?.accessToken) {
-        throw createBizError(data)
-      }
-      credentials = data.data
+      credentials = await postRefreshRequest(remembered)
     }
     catch (error) {
       const bizError = toBizError(error)
@@ -318,7 +239,7 @@ export async function restoreRememberedSession(): Promise<boolean> {
     }
 
     // 5. 等待期间记录被改写或清除，或当前标签页已换成其他会话时，放弃这次结果
-    // 握手晚到、同步来的是同一会话时仍要写入，否则各标签页只剩已轮换掉的旧刷新令牌
+    // 握手晚到并同步了同一会话时，可以继续写入本次取得的访问令牌
     const current = authSessionStorage.get(STORAGE_KEY.REFRESH_TOKEN)
 
     if (rememberedRefreshToken.get() !== remembered || (current && current !== remembered)) {

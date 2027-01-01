@@ -8,12 +8,13 @@ import { useI18n } from 'vue-i18n'
 /** 调用方传入的重置接口和确认文案；用户页传用户行，租户成员页传成员行 */
 export interface UserResetPasswordOptions<TRow> {
   /**
-   * 提交新密码摘要
+   * 提交按接口要求处理的新密码
    *
    * @param row 要重置的行
-   * @param newPassword 新密码的 SHA-256 摘要
+   * @param newPassword 待提交的新密码
    */
   reset: (row: TRow, newPassword: string) => Promise<unknown>
+  preparePassword?: (plain: string) => string | Promise<string>
   /**
    * 确认弹层的提示
    *
@@ -23,7 +24,7 @@ export interface UserResetPasswordOptions<TRow> {
 }
 
 /**
- * 用户和租户成员共用的密码重置流程：确认后提交摘要，明文只在结果弹层展示
+ * 用户和租户成员共用的密码重置流程
  *
  * @param options 重置接口和确认文案
  * @returns 确认弹层、新密码结果弹层及其操作
@@ -52,10 +53,9 @@ export function useUserResetPassword<TRow>(options: UserResetPasswordOptions<TRo
     api: async (row) => {
       const plain = generatePassword(settingStore.passwordRule.minLength)
 
-      // 后端只接收摘要；明文保留到请求成功后展示一次
-      const hashed = await sha256(plain)
+      const preparePassword = options.preparePassword ?? sha256
 
-      await options.reset(row, hashed)
+      await options.reset(row, await preparePassword(plain))
       plainPassword.value = plain
     },
     message: row => row == null

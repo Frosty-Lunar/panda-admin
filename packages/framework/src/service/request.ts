@@ -184,7 +184,7 @@ instance.interceptors.response.use(
       response.data = await parseBinaryError(response.data)
       ensureCurrentAuthRequestRevision(authConfig.authRequestRevision ?? peekAuthRequestRevision())
     }
-    if (response.data.success) {
+    if (response.data?.code === 0) {
       return response
     }
     return handleBusinessFailure(response.data, response.config)
@@ -238,10 +238,10 @@ function handleBusinessFailure(
     return Promise.reject(new CanceledError())
   }
 
-  const { code } = data
+  const code = data?.code
 
   // 2. 凭证过期时刷新并重发原请求；会话终态错误直接清理登录态
-  if (REFRESHABLE_CODES.has(code)) {
+  if (REFRESHABLE_CODES.has(code) && config?.headers.get('Authorization')) {
     return handleTokenExpired(data, config)
   }
 
@@ -333,7 +333,6 @@ async function parseBinaryError(blob: Blob): Promise<ApiResult> {
         code: value.code,
         message: value.message,
         data: value.data,
-        success: value.success === true,
       }
     }
   }
@@ -363,7 +362,7 @@ async function requestBlob(url: string, config?: AxiosRequestConfig): Promise<Ax
   return result
 }
 
-/** 带类型的 HTTP 请求方法；拦截器已经确认 `success=true`，因此直接返回业务数据 */
+/** 带类型的 HTTP 请求方法；拦截器已经校验业务状态码，因此直接返回业务数据 */
 export const http = {
   /**
    * 只返回文件内容，调用方需要文件名时使用 http.file

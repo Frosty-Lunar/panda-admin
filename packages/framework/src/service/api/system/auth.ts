@@ -1,16 +1,12 @@
 import type { LoginDevice } from '@panova/framework/enums'
-import type { AuthTokenResult, AuthUserContextResult, BehaviorCaptchaResult, BehaviorCaptchaVerifyParams, CaptchaPassResult, LoginCodeSendParams, LoginParams, LoginResult, OAuthAuthorizeResult, OAuthIdentityType, OAuthLoginParams, PowChallengeResult, SelectTenantParams, SwitchTenantParams, TenantSwitchOptionResult } from './auth.types'
+import type { AuthTokenResult, AuthUserContextResult, BehaviorCaptchaResult, BehaviorCaptchaVerifyParams, CaptchaPassResult, LoginCodeSendParams, LoginResult, OAuthAuthorizeResult, OAuthIdentityType, OAuthLoginParams, PowChallengeResult, SelectTenantParams, SwitchTenantParams, SystemLoginParams, SystemTokenResult, TenantSwitchOptionResult } from './auth.types'
 import type { VerifyCodeSendResult } from './profile.types'
+import { getAuthDeviceId } from '@panova/framework/lib/auth-device'
 import { http } from '@panova/framework/service/request'
 
-/**
- * 用户登录
- *
- * @param data 登录表单提交的账号、密码等信息
- * @returns 登录结果；多租户账号可能还需要继续选择租户
- */
-export function fetchLogin(data: LoginParams) {
-  return http.post<LoginResult>('/sys/auth/login', data)
+/** 使用用户名和原始密码登录管理端。 */
+export function fetchLogin({ username, password }: SystemLoginParams) {
+  return http.post<SystemTokenResult>('/system/auth/login', { username, password, deviceId: getAuthDeviceId() })
 }
 
 /**
@@ -103,16 +99,9 @@ export function fetchTenantOptions() {
   return http.get<TenantSwitchOptionResult[]>('/sys/auth/tenant-options')
 }
 
-/**
- * 退出登录，同时注销访问令牌及传入的刷新令牌
- *
- * @param refreshToken 登录时保存的刷新凭证；有值时一并作废
- * @returns 退出登录的请求结果
- */
-export function fetchLogout(refreshToken?: Nullable<string>) {
-  return http.post<null>('/sys/auth/logout', refreshToken
-    ? { refreshToken }
-    : {})
+/** 通过当前访问令牌注销服务端会话。 */
+export function fetchLogout() {
+  return http.post<null>('/system/auth/logout')
 }
 
 /**

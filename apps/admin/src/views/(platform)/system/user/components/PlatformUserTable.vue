@@ -17,6 +17,7 @@ import { useAuthStore } from '@panova/framework/stores/auth'
 import { Button } from '@panova/ui/components/ui/button'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { USER_PERMISSIONS } from '../api'
 
 // 平台用户列表：筛选、工具栏、分页表格和行操作
 defineOptions({ name: 'PlatformUserTable' })
@@ -88,7 +89,7 @@ const loading = computed(() => table.value.loading.value)
         <template #actions>
           <div class="row gap-tight">
             <Button
-              v-if="authStore.hasPerm('sys:user:create')"
+              v-if="authStore.hasPerm(USER_PERMISSIONS.create)"
               size="sm"
               @click="props.ctx.handleCreate"
             >
@@ -128,7 +129,7 @@ const loading = computed(() => table.value.loading.value)
     <!-- 勾选行后浮出的批量删除条 -->
     <DataTableBulkActions :table="table.table">
       <DataTableBulkActionPopover
-        v-if="authStore.hasPerm('sys:user:delete')"
+        v-if="authStore.hasPerm(USER_PERMISSIONS.removeBatch)"
         :ctx="props.ctx.remove.selectedPopover"
         :label="t('common.delete')"
         :icon="Trash"

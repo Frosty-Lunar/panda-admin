@@ -1,3 +1,4 @@
+import type { I18nFn } from '@panova/framework/locales'
 import type {
   ColumnFiltersState,
   ColumnOrderState,
@@ -21,6 +22,7 @@ import { useViewport } from '@panova/utils/composables/useViewport'
 import { EMPTY_VALUE_PLACEHOLDER, toDisplayText } from '@panova/utils/display'
 import { functionalUpdate, useTable } from '@tanstack/vue-table'
 import { computed, ref, toValue } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { getColumnDefinitionId, limitMobileActionsWidth, normalizeSystemColumns } from './utils/column'
 import { snapColumnWidths } from './utils/column-width'
 import { dataTableFeatures } from './utils/features'
@@ -75,12 +77,14 @@ function hasIndexColumn<TRow extends RowData>(columns: DataTableColumn<TRow>[]) 
  * @param columns 原始列定义
  * @param pagination 分页状态，序号按页偏移累计
  * @param showIndex 是否展示序号列，false 时会连同调用方自带的序号列一起剔除
+ * @param translate 表头文案翻译函数
  * @returns 处理后的完整列定义
  */
 function createColumnsWithIndex<TRow extends RowData>(
   columns: DataTableColumn<TRow>[],
   pagination: Ref<PaginationState>,
   showIndex: boolean,
+  translate: I18nFn,
 ) {
   if (!showIndex) {
     return columns.filter(column =>
@@ -91,7 +95,7 @@ function createColumnsWithIndex<TRow extends RowData>(
   if (hasIndexColumn(columns))
     return columns
 
-  const pagedIndexColumn = indexColumn<TRow>({ pagination })
+  const pagedIndexColumn = indexColumn<TRow>({ pagination, translate })
 
   const insertionIndex = columns.findIndex(column => column.meta?.kind !== 'drag' && column.meta?.kind !== 'selection')
 
@@ -170,6 +174,8 @@ function rowCanExpand<TRow extends RowData>(
 export function useDataTableCore<TRow extends RowData>(
   options: UseDataTableCoreOptions<TRow>,
 ): UseDataTableCoreReturn<TRow> {
+  const { t } = useI18n()
+
   // 表格状态由 Vue ref 保存，通过 state getter 读入表格实例，再由 on*Change 回写
   // 持久化、服务端查询和页面逻辑都直接复用这些 ref，状态只有一个来源
   const {
@@ -230,6 +236,7 @@ export function useDataTableCore<TRow extends RowData>(
         toValue(options.columns),
         pagination,
         toValue(options.showIndex) !== false,
+        t,
       ),
     )
 

@@ -1,3 +1,4 @@
+import type { I18nFn } from '@panova/framework/locales'
 import type { RowData } from '@tanstack/vue-table'
 import type { Ref, VNode } from 'vue'
 import type { DataTableCellContext, DataTableColumn, DataTableHeaderContext } from '../types'
@@ -36,6 +37,8 @@ export interface IndexColumnOptions {
   id?: string
   /** 序号列表头文案 */
   header?: string
+  /** 表头文案翻译函数，默认使用全局语言实例 */
+  translate?: I18nFn
   /** 分页状态；传入后序号会按页偏移累计 */
   pagination?: Ref<{ pageIndex: number, pageSize: number }>
 }
@@ -201,9 +204,13 @@ export function selectionColumn<TRow extends RowData>(
 export function indexColumn<TRow extends RowData>(
   options: IndexColumnOptions = {},
 ): DataTableColumn<TRow> {
+  const translate = options.translate ?? t
+
+  const label = options.header ?? translate('common.index')
+
   return {
     id: options.id ?? INDEX_COLUMN_ID,
-    header: options.header ?? t('common.index'),
+    header: label,
     enableSorting: false,
     enableHiding: false,
     size: 56,
@@ -212,7 +219,7 @@ export function indexColumn<TRow extends RowData>(
     meta: {
       align: 'center',
       kind: 'index',
-      label: options.header ?? t('common.index'),
+      label,
     },
     cell: context => getRowNumber(context, options.pagination),
   }

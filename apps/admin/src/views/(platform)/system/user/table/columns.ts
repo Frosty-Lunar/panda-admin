@@ -52,17 +52,6 @@ export function createUserColumns(t: I18nFn, statusDict: UseDictReturn): DataTab
       },
     },
     {
-      header: t('fields.nickname'),
-      accessorKey: 'nickname',
-      size: 120,
-      meta: {
-        align: 'left',
-        headerAlign: 'center',
-        cellClass: 'text-description-muted',
-        ellipsis: true,
-      },
-    },
-    {
       header: t('fields.email'),
       accessorKey: 'email',
       size: 180,

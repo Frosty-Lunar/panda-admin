@@ -1,22 +1,14 @@
-import type {
-  PlatformUserCreateParams,
-  UserUpdateParams,
-} from '@panova/framework/service/api'
-import type { PlatformUserRow } from '../api'
-import { COMMON_STATUS, USER_GENDER } from '@panova/framework/enums'
-import { commonStatusField } from '@panova/framework/lib/form'
-import { pick } from 'es-toolkit'
+import type { PlatformUserCreateParams, PlatformUserProfileParams, PlatformUserRow } from '../api'
+import { USER_GENDER } from '@panova/framework/enums'
 import { z } from 'zod'
 
 /** 平台用户创建和编辑共用的表单字段结构 */
 export const platformUserFormSchema = z.object({
   account: z.string(),
-  nickname: z.string(),
   realName: z.string(),
   email: z.string(),
   phone: z.string(),
   gender: z.enum(USER_GENDER),
-  status: commonStatusField,
   roleIds: z.array(z.string()),
 })
 
@@ -26,12 +18,10 @@ export type PlatformUserFormValues = z.infer<typeof platformUserFormSchema>
 /** 新建用户的初始表单值 */
 const defaultPlatformUserForm: PlatformUserFormValues = {
   account: '',
-  nickname: '',
   realName: '',
   email: '',
   phone: '',
   gender: USER_GENDER.UNKNOWN,
-  status: COMMON_STATUS.ENABLED,
   roleIds: [],
 }
 
@@ -56,63 +46,54 @@ export function createDefaultPlatformUserForm(): PlatformUserFormValues {
 export function pickPlatformUserForm(row: PlatformUserRow): PlatformUserFormValues {
   return {
     ...defaultPlatformUserForm,
-    ...pick(row, [
-      'account',
-      'nickname',
-      'realName',
-      'email',
-      'phone',
-      'gender',
-      'status',
-    ]),
+    account: row.account,
+    realName: row.realName ?? '',
+    email: row.email ?? '',
+    phone: row.phone ?? '',
+    gender: row.gender ?? USER_GENDER.UNKNOWN,
     roleIds: [],
   }
 }
 
 /**
- * 构造创建参数；密码值由调用方按登录规则提前处理
+ * 构造创建参数；密码值由调用方生成后明文提交，由后端加密存储
  *
  * @param value 新建表单当前值
- * @param hashedPassword 已做过摘要的密码，明文不进请求体
+ * @param password 初始密码明文
  * @returns 平台用户创建接口的请求参数
  */
 export function buildPlatformUserCreateParams(
   value: PlatformUserFormValues,
-  hashedPassword: string,
+  password: string,
 ): PlatformUserCreateParams {
   return {
-    account: value.account,
-    password: hashedPassword,
-    nickname: value.nickname,
-    realName: value.realName,
-    email: value.email,
-    phone: value.phone,
-    avatar: '',
-    gender: value.gender,
-    status: value.status,
+    username: value.account.trim(),
+    realName: value.realName.trim(),
+    email: value.email.trim(),
+    mobile: value.phone.trim(),
+    sex: value.gender,
+    password,
     roleIds: [...value.roleIds],
   }
 }
 
 /**
- * 构造资料更新参数，账号与角色均由各自专用流程维护，这里不传
+ * 构造资料更新参数，账号与角色均由各自专用流程维护，这里不传角色
  *
- * @param row 编辑前的用户行，用于携带乐观锁版本号
+ * @param row 编辑前的用户行
  * @param value 编辑表单当前值
  * @returns 用户资料更新接口的请求参数
  */
 export function buildPlatformUserUpdateParams(
   row: PlatformUserRow,
   value: PlatformUserFormValues,
-): UserUpdateParams {
+): PlatformUserProfileParams {
   return {
-    id: row.id,
-    version: row.version!,
-    nickname: value.nickname,
-    realName: value.realName,
-    email: value.email,
-    phone: value.phone,
-    gender: value.gender,
-    status: value.status,
+    username: row.account,
+    remark: row.remark,
+    realName: value.realName.trim(),
+    email: value.email.trim(),
+    mobile: value.phone.trim(),
+    sex: value.gender,
   }
 }

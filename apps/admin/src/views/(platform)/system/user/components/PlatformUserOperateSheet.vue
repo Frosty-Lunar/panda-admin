@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import type { UseUserPageReturn } from '../composables/useUserPage'
 import type { PlatformUserFormValues } from '../shared/user-form'
-import { FormField, FormGrid, FormSection, FormSheet, StatusSwitch } from '@panova/framework/components/form'
-import { useDict } from '@panova/framework/composables/useDict'
-import { DICT_TYPE, IDENTITY_TYPE } from '@panova/framework/enums'
+import { FormField, FormGrid, FormSection, FormSheet } from '@panova/framework/components/form'
 import { fieldErrors, focusFirstInvalidField, toDynamicSchema } from '@panova/framework/lib/form'
 import { TextInput } from '@panova/ui/components/ui-ext/input'
 import { OptionSelect } from '@panova/ui/components/ui-ext/select'
@@ -11,7 +9,6 @@ import { getUserDisplayName } from '@panova/utils/display'
 import { revalidateLogic, useForm } from '@tanstack/vue-form'
 import { computed, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { UserIdentityState } from '@/views/(shared)/system/user'
 import { usePlatformUserFormSchema } from '../form/schema'
 import {
   createDefaultPlatformUserForm,
@@ -29,9 +26,6 @@ interface Props {
 }
 
 const { t } = useI18n()
-
-/** 用户性别的字典选项 */
-const genderDict = useDict(DICT_TYPE.USER_GENDER)
 
 /** 当前表单是否编辑已有用户 */
 const isEdit = computed(() => props.ctx.form.mode.value === 'edit')
@@ -101,7 +95,7 @@ watch(props.ctx.form.open, (open) => {
 </script>
 
 <template>
-  <!-- 初始密码由后端随机生成，创建成功后只显示一次 -->
+  <!-- 初始密码由调用方生成并明文提交，由后端加密；创建成功后只显示一次 -->
   <FormSheet
     v-model:open="sheetOpen"
     :content-id="formId"
@@ -112,7 +106,7 @@ watch(props.ctx.form.open, (open) => {
     @submit="form.handleSubmit()"
   >
     <div class="col gap-loose">
-      <!-- 账号信息：账号与启用状态 -->
+      <!-- 账号信息 -->
       <FormSection :title="t('form.section.account')">
         <FormGrid>
           <form.Field name="account">
@@ -134,39 +128,15 @@ watch(props.ctx.form.open, (open) => {
               </FormField>
             </template>
           </form.Field>
-
-          <form.Field name="status">
-            <template #default="{ field }">
-              <FormField :id="`${formId}-${field.name}`" v-slot="{ control }" :label="t('common.status')">
-                <StatusSwitch
-                  v-bind="control"
-                  :model-value="field.state.value"
-                  @update:model-value="(value) => field.handleChange(value)"
-                />
-              </FormField>
-            </template>
-          </form.Field>
         </FormGrid>
       </FormSection>
 
-      <!-- 基础信息：姓名、昵称、性别；新增时一并分配平台角色 -->
+      <!-- 基础信息：姓名、性别；新增时一并分配平台角色 -->
       <FormSection :title="t('form.section.basic')">
         <FormGrid>
           <form.Field name="realName">
             <template #default="{ field }">
               <FormField :id="`${formId}-${field.name}`" v-slot="{ control }" :label="t('fields.realName')">
-                <TextInput
-                  v-bind="control"
-                  :model-value="field.state.value"
-                  @update:model-value="(value) => field.handleChange(String(value))"
-                />
-              </FormField>
-            </template>
-          </form.Field>
-
-          <form.Field name="nickname">
-            <template #default="{ field }">
-              <FormField :id="`${formId}-${field.name}`" v-slot="{ control }" :label="t('fields.nickname')">
                 <TextInput
                   v-bind="control"
                   :model-value="field.state.value"
@@ -182,7 +152,7 @@ watch(props.ctx.form.open, (open) => {
                 <OptionSelect
                   v-bind="control"
                   :model-value="field.state.value"
-                  :options="genderDict.options.value"
+                  :options="props.ctx.genderDict.options.value"
                   search-mode="none"
                   @update:model-value="(value) => field.handleChange(Number(value))"
                 />
@@ -218,28 +188,23 @@ watch(props.ctx.form.open, (open) => {
         </FormGrid>
       </FormSection>
 
-      <!-- 联系信息：手机号、邮箱；管理员录入的都是未验证，编辑时标签右侧显示验证状态 -->
-      <FormSection :title="t('form.section.contact')" :description="t('page.system.user.identity.contactDesc')">
+      <!-- 联系信息：手机号、邮箱 -->
+      <FormSection :title="t('form.section.contact')">
         <FormGrid>
           <form.Field name="phone">
             <template #default="{ field }">
               <FormField
                 :id="`${formId}-${field.name}`"
+                v-slot="{ control }"
                 :label="t('fields.phone')"
                 :errors="fieldErrors(field)"
-                :hint="props.ctx.identities.verifiedHint(IDENTITY_TYPE.PHONE)"
               >
-                <template v-if="isEdit" #after-label>
-                  <UserIdentityState :identity-type="IDENTITY_TYPE.PHONE" :identities="props.ctx.identities" />
-                </template>
-                <template #default="{ control }">
-                  <TextInput
-                    v-bind="control"
-                    :model-value="field.state.value"
-                    @update:model-value="(value) => field.handleChange(String(value))"
-                    @blur="field.handleBlur"
-                  />
-                </template>
+                <TextInput
+                  v-bind="control"
+                  :model-value="field.state.value"
+                  @update:model-value="(value) => field.handleChange(String(value))"
+                  @blur="field.handleBlur"
+                />
               </FormField>
             </template>
           </form.Field>
@@ -248,22 +213,17 @@ watch(props.ctx.form.open, (open) => {
             <template #default="{ field }">
               <FormField
                 :id="`${formId}-${field.name}`"
+                v-slot="{ control }"
                 :label="t('fields.email')"
                 :errors="fieldErrors(field)"
-                :hint="props.ctx.identities.verifiedHint(IDENTITY_TYPE.EMAIL)"
               >
-                <template v-if="isEdit" #after-label>
-                  <UserIdentityState :identity-type="IDENTITY_TYPE.EMAIL" :identities="props.ctx.identities" />
-                </template>
-                <template #default="{ control }">
-                  <TextInput
-                    v-bind="control"
-                    type="email"
-                    :model-value="field.state.value"
-                    @update:model-value="(value) => field.handleChange(String(value))"
-                    @blur="field.handleBlur"
-                  />
-                </template>
+                <TextInput
+                  v-bind="control"
+                  type="email"
+                  :model-value="field.state.value"
+                  @update:model-value="(value) => field.handleChange(String(value))"
+                  @blur="field.handleBlur"
+                />
               </FormField>
             </template>
           </form.Field>

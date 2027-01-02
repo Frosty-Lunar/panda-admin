@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ChevronRight, ExternalLink } from '@lucide/vue'
 import { EmptyState } from '@panova/framework/components/feedback'
-import { useDict } from '@panova/framework/composables/useDict'
 import { useMenuLabel } from '@panova/framework/composables/useMenuLabel'
 import { useNavigation } from '@panova/framework/composables/useNavigation'
-import { DICT_TYPE } from '@panova/framework/enums'
 import { useAppStore } from '@panova/framework/stores/app'
 import { useMenuStore } from '@panova/framework/stores/menu'
 import { HoverDropdownMenu } from '@panova/ui/components/ui-ext/hover-dropdown-menu'
@@ -79,9 +77,6 @@ const appStore = useAppStore()
 /** 导航分组和树形菜单来自当前用户权限 */
 const menuStore = useMenuStore()
 
-/** 菜单组编码转换为可读标签 */
-const menuGroupDict = useDict(DICT_TYPE.MENU_GROUP)
-
 /** 只渲染某一项下级的根节点，移动端始终渲染完整菜单 */
 const subtreeRoot = computed(() => isMobile.value ? undefined : props.menuRoot)
 
@@ -146,7 +141,7 @@ const isCollapsed = computed(() => effectiveCollapsible.value === 'icon' && stat
         </div>
         <SidebarGroup v-for="group in navGroups" :key="group.label">
           <SidebarGroupLabel v-if="group.label" class="group-data-[collapsible=icon]:pointer-events-none" :aria-hidden="isCollapsed">
-            {{ menuGroupDict.label(group.label) }}
+            {{ displayLabel(group.label) }}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
